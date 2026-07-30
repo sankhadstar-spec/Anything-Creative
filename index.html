@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anything Creative - Branded by SHANKH</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            gpt: {
+              sidebar: '#171717',
+              sidebarHover: '#212121',
+              mainDark: '#212121',
+              cardDark: '#2f2f2f',
+              borderDark: '#383838',
+              inputDark: '#2f2f2f',
+              accent: '#10a37f',
+              accentHover: '#1a7f64',
+              userBubble: '#2f2f2f',
+              lightBg: '#ffffff',
+              lightSidebar: '#f9f9f9',
+              lightCard: '#f0f0f0',
+              lightBorder: '#e5e5e5'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Highlight.js for Code Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.5);
+    }
+
+    /* Enable text selection and copying across chat container */
+    *, body, #messages-container, .prose, code, p, span, div, h1, h2, h3, li {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    .prose pre {
+      margin-top: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      background-color: #0d0d0d !important;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+    }
+    .prose code {
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .prose p {
+      margin-bottom: 0.75rem;
+      line-height: 1.625;
+    }
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+    .prose ul, .prose ol {
+      margin-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .prose ul { list-style-type: disc; }
+    .prose ol { list-style-type: decimal; }
+  </style>
+</head>
+<body class="bg-gpt-mainDark text-slate-100 dark:bg-gpt-mainDark dark:text-slate-100 transition-colors duration-200 h-screen flex overflow-hidden font-sans select-text">
+
+  <aside id="sidebar" class="w-64 bg-gpt-sidebar text-slate-300 flex flex-col h-full shrink-0 border-r border-gpt-borderDark transition-all duration-300 z-30 fixed md:relative transform -translate-x-full md:translate-x-0 select-none">
+    
+    <!-- Top New Chat Action -->
+    <div class="p-3 flex items-center justify-between gap-2 border-b border-gpt-borderDark/50">
+      <button id="btn-new-chat" class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-gpt-sidebarHover hover:bg-slate-800 text-white text-sm font-medium border border-gpt-borderDark transition">
+        <i class="fa-solid fa-plus text-xs"></i>
+        <span>New chat</span>
+      </button>
+      <button id="btn-close-sidebar-mobile" class="md:hidden text-slate-400 hover:text-white p-2">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Chat Threads History List -->
+    <div class="flex-1 overflow-y-auto p-2 space-y-4" id="history-container">
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 uppercase px-2 py-1 tracking-wider">Today</div>
+        <div id="history-today" class="space-y-1"></div>
+      </div>
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 uppercase px-2 py-1 tracking-wider">Previous 7 Days</div>
+        <div id="history-previous" class="space-y-1"></div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-gpt-borderDark space-y-1 bg-gpt-sidebar">
+      
+      <!-- Studio Image Mode Quick Toggle -->
+      <button id="sidebar-image-mode-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
+        <span class="flex items-center gap-2.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+          <span>Studio Image Generator</span>
+        </span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold">Pro</span>
+      </button>
+
+      <!-- Photo Edit Quick Toggle -->
+      <button id="sidebar-photo-edit-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
+        <span class="flex items-center gap-2.5">
+          <i class="fa-solid fa-image text-emerald-400"></i>
+          <span>Photo Editor & Upload</span>
+        </span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Edit</span>
+      </button>
+
+      <!-- Memory & Custom Instructions -->
+      <button id="btn-open-memory-modal" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
+        <i class="fa-solid fa-brain text-amber-400"></i>
+        <span>AI Memory & Tone</span>
+      </button>
+
+      <!-- Dark / Light Theme Switcher -->
+      <button id="btn-toggle-theme" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
+        <span class="flex items-center gap-2.5">
+          <i id="theme-icon" class="fa-solid fa-moon text-indigo-400"></i>
+          <span id="theme-text">Dark mode</span>
+        </span>
+        <span class="text-[10px] text-slate-500">Toggle</span>
+      </button>
+
+      <!-- User Profile Header -->
+      <div class="pt-2 border-t border-gpt-borderDark/60 flex items-center justify-between px-2">
+        <div class="flex items-center gap-2.5 truncate">
+          <div class="w-7 h-7 rounded-full bg-gpt-accent flex items-center justify-center text-white text-xs font-bold shrink-0">
+            U
+          </div>
+          <div class="truncate text-xs font-medium text-slate-200">
+            Pro User
+            <span class="block text-[10px] text-slate-400 font-mono">Branded by SHANKH</span>
+          </div>
+        </div>
+        <button id="btn-clear-all" class="text-slate-500 hover:text-rose-400 text-xs p-1" title="Clear all history">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col h-full relative overflow-hidden bg-gpt-mainDark dark:bg-gpt-mainDark">
+    
+    <!-- Top Header -->
+    <header class="h-14 border-b border-gpt-borderDark/60 px-4 flex items-center justify-between shrink-0 bg-gpt-mainDark/80 backdrop-blur z-20">
+      <div class="flex items-center gap-3">
+        <button id="btn-open-sidebar-mobile" class="md:hidden text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-gpt-cardDark">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+
+        <!-- Model Selector Dropdown -->
+        <div class="relative inline-block text-left">
+          <button id="btn-model-select" class="flex items-center gap-2 text-sm font-semibold text-slate-200 hover:bg-gpt-cardDark px-3 py-1.5 rounded-xl transition">
+            <span id="current-model-label">Anything Creative Auto (Universal)</span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+          </button>
+
+          <!-- Model Menu -->
+          <div id="model-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-gpt-cardDark border border-gpt-borderDark rounded-2xl shadow-2xl py-2 z-50">
+            <button data-model="anything-auto" class="model-option w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-start gap-3 bg-gpt-sidebarHover/50">
+              <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 text-sm mt-0.5"></i>
+              <div>
+                <div class="font-bold">Anything Creative Auto (Universal)</div>
+                <div class="text-[11px] text-slate-400">Auto-detects chat, images, edits & code</div>
+              </div>
+            </button>
+            <button data-model="gemini-2.5-flash-preview-09-2025" class="model-option w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-start gap-3">
+              <i class="fa-solid fa-bolt text-amber-400 text-sm mt-0.5"></i>
+              <div>
+                <div class="font-bold">Anything Creative Ultra</div>
+                <div class="text-[11px] text-slate-400">Human responses, code, deep analysis</div>
+              </div>
+            </button>
+            <button data-model="imagen-4" class="model-option w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-start gap-3">
+              <i class="fa-solid fa-palette text-purple-400 text-sm mt-0.5"></i>
+              <div>
+                <div class="font-bold">Imagen 4 Studio (Image Gen)</div>
+                <div class="text-[11px] text-slate-400">4K Photorealistic art & graphics</div>
+              </div>
+            </button>
+            <button data-model="gemini-image-edit" class="model-option w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-start gap-3">
+              <i class="fa-solid fa-pen-to-square text-emerald-400 text-sm mt-0.5"></i>
+              <div>
+                <div class="font-bold">Photo Editor Pro (Gemini)</div>
+                <div class="text-[11px] text-slate-400">Transform & edit uploaded photos</div>
+              </div>
+            </button>
+            <button data-model="structured-architect" class="model-option w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-start gap-3 border-t border-gpt-borderDark/60 pt-2">
+              <i class="fa-solid fa-diagram-project text-sky-400 text-sm mt-0.5"></i>
+              <div>
+                <div class="font-bold">Structured Blueprint Architect</div>
+                <div class="text-[11px] text-slate-400">JSON schema generated specs & image prompts</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Toggles in Header -->
+      <div class="flex items-center gap-2">
+        <button id="btn-open-podcast" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-gpt-borderDark bg-gpt-cardDark hover:bg-gpt-borderDark text-purple-300 transition" title="Generate Multi-Speaker Audio Podcast">
+          <i class="fa-solid fa-podcast text-purple-400"></i>
+          <span class="hidden sm:inline">Podcast AI</span>
+        </button>
+
+        <button id="btn-toggle-search" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-gpt-borderDark bg-gpt-cardDark hover:bg-gpt-borderDark text-slate-300 transition">
+          <i class="fa-solid fa-globe text-sky-400"></i>
+          <span class="hidden sm:inline">Web Search</span>
+          <span id="search-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+        </button>
+
+        <button id="btn-toggle-voice" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-gpt-borderDark bg-gpt-cardDark hover:bg-gpt-borderDark text-slate-300 transition">
+          <i id="voice-icon" class="fa-solid fa-volume-xmark text-slate-500"></i>
+          <span id="voice-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="messages-container" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 max-w-4xl w-full mx-auto">
+      
+      <!-- Welcome Hero Screen -->
+      <div id="welcome-hero" class="my-12 text-center space-y-6">
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-gpt-accent via-emerald-500 to-teal-400 flex items-center justify-center text-white text-3xl shadow-xl shadow-gpt-accent/20 mx-auto">
+          <i class="fa-solid fa-sparkles"></i>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-slate-100">
+          Anything Creative
+        </h1>
+
+        <!-- Quick Action Prompt Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto pt-4">
+          <button class="hero-starter p-4 rounded-2xl bg-gpt-cardDark hover:bg-gpt-borderDark/60 border border-gpt-borderDark text-left transition space-y-1 group">
+            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+              <i class="fa-solid fa-camera"></i>
+              <span>Studio Photo Edit</span>
+            </div>
+            <div class="text-xs text-slate-300">"Transform this photo: change background to a rainy cyberpunk night"</div>
+          </button>
+
+          <button class="hero-starter p-4 rounded-2xl bg-gpt-cardDark hover:bg-gpt-borderDark/60 border border-gpt-borderDark text-left transition space-y-1 group">
+            <div class="flex items-center gap-2 text-xs font-semibold text-purple-400">
+              <i class="fa-solid fa-palette"></i>
+              <span>Generate 4K Artwork</span>
+            </div>
+            <div class="text-xs text-slate-300">"Create a hyper-realistic 8k cinematic shot of Lionel Messi playing football"</div>
+          </button>
+
+          <button class="hero-starter p-4 rounded-2xl bg-gpt-cardDark hover:bg-gpt-borderDark/60 border border-gpt-borderDark text-left transition space-y-1 group">
+            <div class="flex items-center gap-2 text-xs font-semibold text-sky-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Live Internet Research</span>
+            </div>
+            <div class="text-xs text-slate-300">"What are today's top live updates in technology and sports?"</div>
+          </button>
+
+          <button class="hero-starter p-4 rounded-2xl bg-gpt-cardDark hover:bg-gpt-borderDark/60 border border-gpt-borderDark text-left transition space-y-1 group">
+            <div class="flex items-center gap-2 text-xs font-semibold text-amber-400">
+              <i class="fa-solid fa-comments"></i>
+              <span>Natural Human Chat</span>
+            </div>
+            <div class="text-xs text-slate-300">"Let's brainstorm ideas for a new web application"</div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="p-3 md:p-4 bg-gpt-mainDark shrink-0">
+      <div class="max-w-3xl mx-auto space-y-2">
+        
+        <!-- Attached File Preview Bar -->
+        <div id="image-attachment-preview" class="hidden flex items-center gap-3 p-2 bg-gpt-cardDark rounded-2xl border border-gpt-borderDark w-fit max-w-full">
+          <img id="attached-img-thumb" class="w-14 h-14 object-cover rounded-xl border border-slate-700" src="" alt="Attachment">
+          <div class="text-xs pr-2">
+            <div id="attached-img-name" class="font-semibold text-slate-200 truncate max-w-[200px]">Photo.jpg</div>
+            <div id="attached-img-action" class="text-slate-400 text-[10px]">Ready for edit, file reading, or visual analysis</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-extract-code" type="button" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-[11px] font-medium border border-sky-500/30 transition flex items-center gap-1">
+              <i class="fa-solid fa-code text-[10px]"></i> Extract Code
+            </button>
+            <button id="btn-remove-attachment" type="button" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Input Floating Box -->
+        <form id="chat-form" class="relative flex items-end gap-2 bg-gpt-inputDark border border-gpt-borderDark rounded-2xl p-2 focus-within:border-slate-500 transition shadow-2xl">
+          <button type="button" id="btn-attach" class="p-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-gpt-sidebarHover transition shrink-0" title="Upload Photo, Document, or File for Edit & Analysis">
+            <i class="fa-solid fa-paperclip text-base"></i>
+          </button>
+          <input type="file" id="file-input" accept="image/*,.pdf,.txt,.md,.json,.js,.py,.html,.css,.csv,.doc,.docx" class="hidden">
+
+          <button type="button" id="btn-quick-image" class="p-2.5 text-purple-400 hover:text-purple-300 rounded-xl hover:bg-gpt-sidebarHover transition shrink-0 hidden sm:block" title="Image Generation Prompt">
+            <i class="fa-solid fa-image text-base"></i>
+          </button>
+
+          <textarea 
+            id="user-input" 
+            rows="1" 
+            placeholder="Ask anything, paste a web link, upload files/photos, or generate studio images..." 
+            class="w-full bg-transparent border-none text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:ring-0 resize-none max-h-36 py-2 px-1 leading-relaxed"
+          ></textarea>
+
+          <button type="button" id="btn-mic" class="p-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-gpt-sidebarHover transition shrink-0" title="Speak Prompt">
+            <i id="mic-icon" class="fa-solid fa-microphone text-base"></i>
+          </button>
+
+          <button type="submit" id="btn-send" class="p-2.5 bg-slate-100 hover:bg-white text-slate-900 rounded-xl transition shrink-0 font-bold disabled:opacity-40 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-arrow-up text-base"></i>
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500 px-2">
+          <span>Anything Creative</span>
+          <span class="text-slate-400 font-medium">Branded by SHANKH</span>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- AI Memory & Custom Prompt Modal -->
+  <div id="memory-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-gpt-cardDark border border-gpt-borderDark rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-gpt-borderDark pb-3">
+        <div class="flex items-center gap-2 text-slate-100 font-bold">
+          <i class="fa-solid fa-brain text-amber-400"></i>
+          <h3>AI Tone & Settings Customizer</h3>
+        </div>
+        <button id="btn-close-memory" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Gemini API Key</label>
+          <input type="password" id="api-key-input" placeholder="Enter your Gemini API Key (AIzaSy...)" class="w-full bg-gpt-mainDark border border-gpt-borderDark rounded-xl p-2.5 text-slate-200 font-mono focus:outline-none focus:border-gpt-accent">
+          <p class="text-[10px] text-slate-500 mt-1">Stored securely in your local browser storage.</p>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Human Conversation Tone</label>
+          <textarea id="system-prompt-input" rows="5" class="w-full bg-gpt-mainDark border border-gpt-borderDark rounded-xl p-3 text-slate-200 font-mono focus:outline-none focus:border-gpt-accent leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-gpt-borderDark pt-3">
+        <button id="btn-reset-prompt" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white">Reset Default</button>
+        <button id="btn-save-memory" class="px-4 py-2 rounded-xl text-xs bg-gpt-accent hover:bg-gpt-accentHover text-white font-bold">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Studio Image Viewer Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex flex-col items-center justify-center p-4">
+    <button id="btn-close-image-modal" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl p-2 z-50">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="max-w-4xl max-h-[80vh] flex flex-col items-center justify-center space-y-4">
+      <img id="modal-image-view" class="max-w-full max-h-[70vh] object-contain rounded-2xl border border-slate-700 shadow-2xl" src="" alt="Full View">
+      
+      <div class="flex items-center gap-3">
+        <a id="btn-download-image" href="#" download="Studio_Art_SHANKH.png" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gpt-accent hover:bg-gpt-accentHover text-white font-bold text-xs shadow-lg">
+          <i class="fa-solid fa-download"></i> Download Studio Image
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Live Code Preview & Sandbox Modal -->
+  <div id="sandbox-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex flex-col justify-between p-2 md:p-6 transition-all duration-300">
+    <div class="flex items-center justify-between bg-gpt-cardDark border border-gpt-borderDark px-4 py-3 rounded-2xl shadow-2xl mb-2">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs sm:text-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Live Interactive App Preview</span>
+        </div>
+        <span class="text-[10px] bg-gpt-sidebarHover text-slate-300 px-2 py-0.5 rounded font-mono hidden sm:inline">Sandboxed Environment</span>
+      </div>
+
+      <div class="flex items-center gap-1 bg-gpt-mainDark p-1 rounded-xl border border-gpt-borderDark text-xs">
+        <button id="btn-vp-desktop" class="px-2.5 py-1 rounded-lg bg-gpt-accent text-white font-medium transition" title="Desktop View">
+          <i class="fa-solid fa-desktop text-xs"></i>
+        </button>
+        <button id="btn-vp-tablet" class="px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition" title="Tablet View">
+          <i class="fa-solid fa-tablet-screen-button text-xs"></i>
+        </button>
+        <button id="btn-vp-mobile" class="px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition" title="Mobile View">
+          <i class="fa-solid fa-mobile-screen-button text-xs"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-refresh-preview" class="p-2 text-slate-400 hover:text-white hover:bg-gpt-sidebarHover rounded-xl transition" title="Refresh Preview">
+          <i class="fa-solid fa-rotate-right text-xs sm:text-sm"></i>
+        </button>
+        <button id="btn-export-code" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg transition">
+          <i class="fa-solid fa-download text-xs"></i>
+          <span class="hidden sm:inline">Deploy / Export</span>
+        </button>
+        <button id="btn-close-sandbox" class="p-2 text-slate-400 hover:text-rose-400 rounded-xl transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="sandbox-iframe-wrapper" class="flex-1 w-full bg-slate-900 rounded-2xl border border-gpt-borderDark overflow-hidden flex items-center justify-center transition-all duration-300 shadow-2xl relative">
+      <iframe id="sandbox-iframe" class="w-full h-full border-none bg-white transition-all duration-300 rounded-xl" sandbox="allow-scripts allow-modals allow-forms allow-same-origin"></iframe>
+    </div>
+
+    <div class="mt-2 bg-gpt-cardDark border border-gpt-borderDark p-3 rounded-2xl flex items-center gap-3">
+      <div class="text-xs font-semibold text-amber-400 flex items-center gap-1.5 shrink-0 hidden sm:flex">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Iterate App:</span>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none flex-1 text-xs">
+        <button class="btn-quick-iterate px-3 py-1 rounded-xl bg-gpt-mainDark hover:bg-gpt-sidebarHover border border-gpt-borderDark text-slate-300 transition whitespace-nowrap">
+          ✨ Add smooth animations & dark mode
+        </button>
+        <button class="btn-quick-iterate px-3 py-1 rounded-xl bg-gpt-mainDark hover:bg-gpt-sidebarHover border border-gpt-borderDark text-slate-300 transition whitespace-nowrap">
+          🐞 Fix any visual glitches or bugs
+        </button>
+        <button class="btn-quick-iterate px-3 py-1 rounded-xl bg-gpt-mainDark hover:bg-gpt-sidebarHover border border-gpt-borderDark text-slate-300 transition whitespace-nowrap">
+          🚀 Add new feature & controls
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Speaker Podcast Generator Modal -->
+  <div id="podcast-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-gpt-cardDark border border-gpt-borderDark rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-gpt-borderDark pb-3">
+        <div class="flex items-center gap-2 text-slate-100 font-bold">
+          <i class="fa-solid fa-podcast text-purple-400"></i>
+          <h3>Multi-Speaker AI Podcast Generator</h3>
+        </div>
+        <button id="btn-close-podcast" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-400">Enter any topic or paste text to generate a 2-speaker conversation ("Alex" & "Sam") powered by Gemini's Multi-Speaker TTS model.</p>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Podcast Topic / Dialogue Prompt</label>
+          <textarea id="podcast-topic-input" rows="4" placeholder="e.g. Discuss the latest breakthroughs in AI image generation and human-AI collaboration..." class="w-full bg-gpt-mainDark border border-gpt-borderDark rounded-xl p-3 text-slate-200 focus:outline-none focus:border-purple-500 leading-relaxed"></textarea>
+        </div>
+        
+        <div id="podcast-player-container" class="hidden p-3 bg-gpt-mainDark rounded-xl border border-gpt-borderDark space-y-2">
+          <div class="text-emerald-400 font-semibold flex items-center gap-1.5 text-xs">
+            <i class="fa-solid fa-circle-check"></i> Podcast Generated!
+          </div>
+          <audio id="podcast-audio-player" controls class="w-full h-8"></audio>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-gpt-borderDark pt-3">
+        <button id="btn-generate-podcast" class="px-4 py-2 rounded-xl text-xs bg-purple-600 hover:bg-purple-500 text-white font-bold flex items-center gap-2">
+          <i class="fa-solid fa-play"></i>
+          <span>Create Podcast</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 right-6 z-50 transform translate-y-10 opacity-0 transition-all duration-300 bg-gpt-cardDark border border-gpt-borderDark text-slate-200 px-4 py-2.5 rounded-xl text-xs shadow-2xl flex items-center gap-2 pointer-events-none">
+    <i id="toast-icon" class="fa-solid fa-circle-info text-gpt-accent"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <script>
+    const DEFAULT_SYSTEM_PROMPT = `You are an exceptionally smart, warm, and natural human conversationalist powered by Google Search live grounding. You speak with direct authenticity, emotional intelligence, and crisp clarity.
+
+CRITICAL INSTRUCTIONS:
+1. NEVER start with dry AI intros like "As an AI...", "Certainly!", or "I'd be happy to help!".
+2. When links/URLs or live questions are provided, retrieve live facts from Google Search grounding and deliver accurate, up-to-date real-time answers.
+3. When files or documents are attached, thoroughly analyze their text, code, or image content and deliver direct insights.
+4. Keep responses rhythmic, concise, and engaging without robotic list dumps unless explicitly requested.`;
+
+    const state = {
+      model: 'anything-auto',
+      systemPrompt: DEFAULT_SYSTEM_PROMPT,
+      searchGrounding: true,
+      voiceOutput: false,
+      isGenerating: false,
+      chatHistory: [],
+      attachedImage: null,
+      attachedFile: null, // Stores document, code, or text file data
+      lastImage: null,
+      isDarkMode: true
+    };
+
+    let API_KEY = localStorage.getItem('gemini_api_key') || (typeof window !== 'undefined' && window.GEMINI_API_KEY) || '';
+
+    function getApiKey() {
+      if (!API_KEY) {
+        API_KEY = localStorage.getItem('gemini_api_key') || (typeof window !== 'undefined' && window.GEMINI_API_KEY) || '';
+      }
+      return API_KEY;
+    }
+
+    async function fetchWithRetry(url, options, maxRetries = 5) {
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      for (let i = 0; i <= maxRetries; i++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if (i === maxRetries) return response;
+        } catch (err) {
+          if (i === maxRetries) throw err;
+        }
+        await new Promise(r => setTimeout(r, delays[i] || 1000));
+      }
+    }
+
+    function autoDetectUserIntent(promptText, attached, hasLastImage) {
+      const text = (promptText || '').toLowerCase().trim();
+      
+      // If a URL link is detected, force Google search grounding chat mode
+      if (text.includes('http://') || text.includes('https://') || text.includes('www.')) {
+        state.searchGrounding = true;
+        return 'gemini-2.5-flash-preview-09-2025';
+      }
+
+      // If an image is attached OR a previous image exists in chat thread, check for edit instructions
+      if (attached || hasLastImage) {
+        const editWords = ['edit', 'change', 'modify', 'transform', 'filter', 'background', 'add', 'remove', 'turn', 'replace', 'make it', 'make the', 'style', 'put', 'wear', 'wearing', 'color', 'adjust', 'swap', 'convert'];
+        if (editWords.some(w => text.includes(w)) || (attached && attached.isImage && !text.includes('code') && !text.includes('html') && !text.includes('what is') && !text.includes('describe'))) {
+          return 'gemini-image-edit';
+        }
+        if (text.includes('code') || text.includes('html') || text.includes('extract') || text.includes('ui') || text.includes('design')) {
+          return 'extract-code';
+        }
+      }
+
+      // Image generation triggers
+      const imageTriggers = [
+        'image', 'photo', 'picture', 'draw', 'generate', 'create', 'render', 'illustration', 'artwork', 'painting',
+        'portrait', '3d', 'shot', 'wallpaper', 'hd', '4k', '8k', 'photorealistic', 'sketch', 'graphic', 'logo',
+        'kid', 'wearing', 'suit', 'outfit', 'kit', 'character', 'hero', 'cinematic', 'realistic', 'view', 'scene',
+        'cryeate', 'cryaeete', 'pryo', 'sfhot', 'fhootball', 'messi', 'iron', 'man', 'wearyinvg', 'oryinv'
+      ];
+      const creationVerbs = ['create', 'generate', 'draw', 'make', 'produce', 'render', 'show me', 'paint', 'design', 'cryeate', 'cryaeete'];
+
+      const containsTrigger = imageTriggers.some(term => text.includes(term));
+      const containsVerb = creationVerbs.some(verb => text.includes(verb));
+
+      if ((containsVerb && containsTrigger) || text.startsWith('draw') || text.startsWith('gen') || text.startsWith('cr') || (containsVerb && (text.includes('3d') || text.includes('8k') || text.includes('photo') || text.includes('image')))) {
+        if (!text.includes('code') && !text.includes('html') && !text.includes('javascript') && !text.includes('python') && !text.includes('website') && !text.includes('app')) {
+          return 'imagen-4';
+        }
+      }
+
+      return 'gemini-2.5-flash-preview-09-2025';
+    }
+
+    async function callGeminiImageEditAPI(base64Image, mimeType, prompt) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${key}`;
+
+      const payload = {
+        contents: [{
+          parts: [
+            { text: `Edit this image according to these instructions: ${prompt}. Return the modified image.` },
+            { inlineData: { mimeType: mimeType || 'image/png', data: base64Image } }
+          ]
+        }],
+        generationConfig: {
+          responseModalities: ["TEXT", "IMAGE"]
+        }
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response || !response.ok) {
+        const errText = response ? await response.text() : 'Network error';
+        throw new Error(`Image edit request failed: ${errText}`);
+      }
+
+      const data = await response.json();
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData);
+      if (imgPart && imgPart.inlineData?.data) {
+        return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+      }
+      throw new Error("No image output returned from Gemini Image Edit.");
+    }
+
+    async function callImagen4API(prompt) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${key}`;
+
+      const payload = {
+        instances: [{ prompt: prompt }],
+        parameters: { sampleCount: 1 }
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response || !response.ok) {
+        const errText = response ? await response.text() : 'Network error';
+        throw new Error(`Imagen 4 generation failed: ${errText}`);
+      }
+
+      const data = await response.json();
+      const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+      if (b64) return `data:image/png;base64,${b64}`;
+      throw new Error("No image prediction returned.");
+    }
+
+    async function callGeminiChatAPI(promptText, history = [], attached = null, attachedFile = null) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+
+      const currentDateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const systemInstructionText = `${state.systemPrompt}\n\nIMPORTANT REAL-TIME CONTEXT: Today is ${currentDateStr}. Always consider today's date as ${currentDateStr}. Retrieve live data using Google Search grounding for links and recent events.`;
+
+      const contents = [];
+      history.forEach(msg => {
+        contents.push({
+          role: msg.role === 'user' ? 'user' : 'model',
+          parts: msg.parts
+        });
+      });
+
+      let fullPromptText = promptText;
+      if (attachedFile && attachedFile.textContent) {
+        fullPromptText += `\n\n[ATTACHED FILE CONTENT: "${attachedFile.name}"]\n${attachedFile.textContent}`;
+      }
+
+      const currentParts = [{ text: fullPromptText }];
+      if (attached && attached.base64) {
+        currentParts.push({
+          inlineData: {
+            mimeType: attached.mimeType,
+            data: attached.base64
+          }
+        });
+      }
+      contents.push({ role: 'user', parts: currentParts });
+
+      const payload = {
+        contents: contents,
+        systemInstruction: { parts: [{ text: systemInstructionText }] }
+      };
+
+      if (state.searchGrounding || promptText.includes('http://') || promptText.includes('https://') || promptText.includes('www.')) {
+        payload.tools = [{ google_search: {} }];
+      }
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response || !response.ok) {
+        throw new Error("Chat request failed.");
+      }
+
+      const data = await response.json();
+      const candidate = data.candidates?.[0];
+      const responseText = candidate?.content?.parts?.map(p => p.text).join('') || "No text returned.";
+      const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+      const sources = attributions.map(a => ({
+        title: a.web?.title || a.web?.uri,
+        uri: a.web?.uri
+      })).filter(s => s.uri);
+
+      return { text: responseText, sources };
+    }
+
+    async function callStructuredArchitectAPI(userQuery) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userQuery }] }],
+        systemInstruction: {
+          parts: [{ text: "You are an expert AI Architect. Analyze the request and generate a structured JSON specification." }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              executiveSummary: { type: "STRING" },
+              keyInsights: { type: "ARRAY", items: { type: "STRING" } },
+              recommendedActionSteps: { type: "ARRAY", items: { type: "STRING" } },
+              studioImageSpec: {
+                type: "OBJECT",
+                properties: {
+                  conceptTitle: { type: "STRING" },
+                  lightingAndMood: { type: "STRING" },
+                  fullImagen4Prompt: { type: "STRING" }
+                },
+                required: ["conceptTitle", "lightingAndMood", "fullImagen4Prompt"]
+              }
+            },
+            required: ["title", "executiveSummary", "keyInsights", "recommendedActionSteps", "studioImageSpec"]
+          }
+        }
+      };
+
+      const res = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Structured generation failed.");
+      const data = await res.json();
+      const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      return JSON.parse(jsonText);
+    }
+
+    async function callMultiSpeakerPodcastAPI(topic) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`;
+
+      const scriptPrompt = `TTS the following conversation between Alex and Sam discussing: "${topic}".\nAlex: Welcome back! Today we are exploring an incredible topic.\nSam: That's right Alex! Let's break down the key takeaways and why this matters.\nAlex: Absolutely, let's dive right in.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: scriptPrompt }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            multiSpeakerVoiceConfig: {
+              speakerVoiceConfigs: [
+                { speaker: "Alex", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },
+                { speaker: "Sam", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+              ]
+            }
+          }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+
+      const res = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Multi-speaker podcast generation failed.");
+      const data = await res.json();
+      const part = data.candidates?.[0]?.content?.parts?.[0];
+      if (part?.inlineData?.data) {
+        let sampleRate = 24000;
+        const match = part.inlineData.mimeType?.match(/rate=(\d+)/);
+        if (match) sampleRate = parseInt(match[1], 10);
+
+        const pcmData = base64ToArrayBuffer(part.inlineData.data);
+        const pcm16 = new Int16Array(pcmData);
+        const wavBlob = pcmToWav(pcm16, sampleRate);
+        return URL.createObjectURL(wavBlob);
+      }
+      throw new Error("No audio payload returned.");
+    }
+
+    async function callVisionCodeExtractorAPI(base64Image, mimeType) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: "Analyze this image in detail. If it is a UI design, wireframe, or code screenshot, convert it into production-ready HTML with Tailwind CSS. If it is a general photo, provide a complete composition breakdown, visual design elements, and responsive code representation." },
+            { inlineData: { mimeType: mimeType, data: base64Image } }
+          ]
+        }]
+      };
+
+      const res = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Vision extraction failed.");
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Extraction completed.";
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcmData, sampleRate = 24000) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = pcmData.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeString(offset, string) {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcmData.length; i++, offset += 2) {
+        view.setInt16(offset, pcmData[i], true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyTextToClipboard(text));
+      } else {
+        fallbackCopyTextToClipboard(text);
+      }
+    }
+
+    function fallbackCopyTextToClipboard(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.position = "fixed";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Fallback copy failed', err);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showToast(msg, iconClass = 'fa-info-circle') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      if (!toast || !toastMsg || !toastIcon) return;
+      toastMsg.innerText = msg;
+      toastIcon.className = `fa-solid ${iconClass} text-gpt-accent`;
+      toast.classList.remove('translate-y-10', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0');
+      }, 3000);
+    }
+
+    function autoResizeTextarea() {
+      const userInput = document.getElementById('user-input');
+      if (!userInput) return;
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 144) + 'px';
+    }
+
+    function scrollToBottom() {
+      const messagesContainer = document.getElementById('messages-container');
+      if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    function createTypingIndicator() {
+      const messagesContainer = document.getElementById('messages-container');
+      const id = 'typing-' + Date.now();
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = 'flex gap-3 md:gap-4 max-w-3xl mr-auto py-2';
+      div.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-gpt-accent flex items-center justify-center text-white text-xs font-bold shrink-0">
+          <i class="fa-solid fa-sparkles"></i>
+        </div>
+        <div class="p-4 rounded-2xl bg-gpt-cardDark text-slate-300 border border-gpt-borderDark flex items-center gap-2 text-xs">
+          <i class="fa-solid fa-circle-notch animate-spin text-gpt-accent"></i>
+          <span>Processing request...</span>
+        </div>
+      `;
+      if (messagesContainer) {
+        messagesContainer.appendChild(div);
+        scrollToBottom();
+      }
+      return id;
+    }
+
+    function removeTypingIndicator(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    function renderMessage(role, text, imageUrl = null, sources = []) {
+      const welcomeHero = document.getElementById('welcome-hero');
+      const messagesContainer = document.getElementById('messages-container');
+      const modalImageView = document.getElementById('modal-image-view');
+      const btnDownloadImage = document.getElementById('btn-download-image');
+      const imageModal = document.getElementById('image-modal');
+
+      if (welcomeHero) welcomeHero.style.display = 'none';
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `flex gap-3 md:gap-4 max-w-3xl ${role === 'user' ? 'ml-auto flex-row-reverse' : 'mr-auto'} group py-2 select-text`;
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = `w-8 h-8 rounded-full ${role === 'user' ? 'bg-indigo-600' : 'bg-gpt-accent'} text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-md`;
+      avatarDiv.innerHTML = role === 'user' ? 'U' : '<i class="fa-solid fa-sparkles"></i>';
+
+      const bubbleDiv = document.createElement('div');
+      bubbleDiv.className = `flex flex-col space-y-2 max-w-[88%] md:max-w-[92%] select-text`;
+
+      const messageContent = document.createElement('div');
+      messageContent.className = `rounded-2xl p-4 text-sm leading-relaxed select-text cursor-text ${
+        role === 'user' 
+          ? 'bg-gpt-userBubble text-slate-100 rounded-tr-none border border-slate-700/60' 
+          : 'bg-gpt-cardDark text-slate-100 rounded-tl-none border border-gpt-borderDark prose prose-invert max-w-none'
+      }`;
+
+      // Message Header Bar with Copy Button
+      const actionsHeader = document.createElement('div');
+      actionsHeader.className = 'flex items-center justify-between border-b border-white/5 pb-2 mb-2 text-xs text-slate-400 select-none';
+      actionsHeader.innerHTML = `
+        <span class="font-semibold text-[11px] text-slate-400">${role === 'user' ? 'You' : 'Anything Creative'}</span>
+        <button class="btn-copy-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]">
+          <i class="fa-solid fa-copy text-[10px]"></i> Copy
+        </button>
+      `;
+      messageContent.appendChild(actionsHeader);
+
+      const btnCopyMsg = actionsHeader.querySelector('.btn-copy-msg');
+      btnCopyMsg.onclick = (e) => {
+        e.stopPropagation();
+        copyToClipboard(text || '');
+        btnCopyMsg.innerHTML = '<i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> Copied!';
+        showToast("Text copied to clipboard", "fa-check");
+        setTimeout(() => {
+          btnCopyMsg.innerHTML = '<i class="fa-solid fa-copy text-[10px]"></i> Copy';
+        }, 2000);
+      };
+
+      if (imageUrl) {
+        const imgEl = document.createElement('img');
+        imgEl.src = imageUrl;
+        imgEl.className = 'w-full max-h-96 object-cover rounded-xl mb-3 border border-slate-700 cursor-pointer hover:opacity-95 transition';
+        imgEl.onclick = () => {
+          if (modalImageView && btnDownloadImage && imageModal) {
+            modalImageView.src = imageUrl;
+            btnDownloadImage.href = imageUrl;
+            imageModal.classList.remove('hidden');
+          }
+        };
+        messageContent.appendChild(imgEl);
+      }
+
+      if (text) {
+        if (role === 'model') {
+          const parsedDiv = document.createElement('div');
+          parsedDiv.className = 'select-text cursor-text';
+          parsedDiv.innerHTML = marked.parse(text);
+          messageContent.appendChild(parsedDiv);
+
+          setTimeout(() => {
+            messageContent.querySelectorAll('pre').forEach((preBlock) => {
+              const codeEl = preBlock.querySelector('code');
+              const codeText = codeEl ? codeEl.innerText : preBlock.innerText;
+
+              const codeToolbar = document.createElement('div');
+              codeToolbar.className = 'flex items-center justify-between bg-neutral-900 border-b border-white/10 px-4 py-2 rounded-t-xl text-xs font-mono text-slate-400 select-none';
+              
+              const langSpan = document.createElement('span');
+              langSpan.className = 'text-sky-400 font-bold flex items-center gap-1.5';
+              langSpan.innerHTML = '<i class="fa-solid fa-code text-[11px]"></i> Web Application Code';
+
+              const actionsGroup = document.createElement('div');
+              actionsGroup.className = 'flex items-center gap-2';
+
+              const btnLivePreview = document.createElement('button');
+              btnLivePreview.type = 'button';
+              btnLivePreview.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold transition text-[11px]';
+              btnLivePreview.innerHTML = '<i class="fa-solid fa-play text-[10px]"></i> Live Preview';
+              btnLivePreview.onclick = () => openLiveSandbox(codeText);
+
+              const btnCopy = document.createElement('button');
+              btnCopy.type = 'button';
+              btnCopy.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 font-medium transition text-[11px]';
+              btnCopy.innerHTML = '<i class="fa-solid fa-copy text-[10px]"></i> Copy';
+              btnCopy.onclick = () => {
+                copyToClipboard(codeText);
+                btnCopy.innerHTML = '<i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> Copied!';
+                setTimeout(() => {
+                  btnCopy.innerHTML = '<i class="fa-solid fa-copy text-[10px]"></i> Copy';
+                }, 2000);
+              };
+
+              const btnExport = document.createElement('button');
+              btnExport.type = 'button';
+              btnExport.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 font-medium transition text-[11px]';
+              btnExport.innerHTML = '<i class="fa-solid fa-download text-[10px]"></i> Export';
+              btnExport.onclick = () => exportCodeFile(codeText);
+
+              actionsGroup.appendChild(btnLivePreview);
+              actionsGroup.appendChild(btnCopy);
+              actionsGroup.appendChild(btnExport);
+
+              codeToolbar.appendChild(langSpan);
+              codeToolbar.appendChild(actionsGroup);
+
+              preBlock.parentNode.insertBefore(codeToolbar, preBlock);
+              preBlock.classList.add('rounded-t-none');
+
+              if (codeEl) hljs.highlightElement(codeEl);
+            });
+          }, 0);
+        } else {
+          const textP = document.createElement('p');
+          textP.className = 'select-text cursor-text';
+          textP.innerText = text;
+          messageContent.appendChild(textP);
+        }
+      }
+
+      if (sources && sources.length > 0) {
+        const sourcesDiv = document.createElement('div');
+        sourcesDiv.className = 'mt-3 pt-3 border-t border-gpt-borderDark/60 text-xs space-y-1 select-text';
+        sourcesDiv.innerHTML = `<div class="font-semibold text-sky-400 flex items-center gap-1.5 text-[11px]"><i class="fa-solid fa-globe"></i> Grounded Web Sources:</div>`;
+        const list = document.createElement('div');
+        list.className = 'flex flex-wrap gap-1.5 mt-1';
+        sources.forEach(s => {
+          const link = document.createElement('a');
+          link.href = s.uri;
+          link.target = '_blank';
+          link.className = 'px-2 py-0.5 rounded-md bg-gpt-sidebarHover hover:bg-slate-700 text-[10px] text-slate-300 border border-slate-700 truncate max-w-[200px] transition';
+          link.innerText = s.title || s.uri;
+          list.appendChild(link);
+        });
+        sourcesDiv.appendChild(list);
+        messageContent.appendChild(sourcesDiv);
+      }
+
+      bubbleDiv.appendChild(messageContent);
+      msgDiv.appendChild(avatarDiv);
+      msgDiv.appendChild(bubbleDiv);
+
+      if (messagesContainer) {
+        messagesContainer.appendChild(msgDiv);
+        scrollToBottom();
+      }
+    }
+
+    function renderStructuredBlueprintMessage(blueprintData) {
+      const welcomeHero = document.getElementById('welcome-hero');
+      const messagesContainer = document.getElementById('messages-container');
+
+      if (welcomeHero) welcomeHero.style.display = 'none';
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'flex gap-3 md:gap-4 max-w-3xl mr-auto group py-2';
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = 'w-8 h-8 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-md';
+      avatarDiv.innerHTML = '<i class="fa-solid fa-diagram-project text-xs"></i>';
+
+      const bubbleDiv = document.createElement('div');
+      bubbleDiv.className = 'flex flex-col space-y-2 max-w-[88%] md:max-w-[92%]';
+
+      const messageContent = document.createElement('div');
+      messageContent.className = 'rounded-2xl p-5 bg-gpt-cardDark text-slate-100 rounded-tl-none border border-sky-500/30 shadow-2xl space-y-4';
+
+      messageContent.innerHTML = `
+        <div class="flex items-center justify-between border-b border-gpt-borderDark pb-3">
+          <div class="flex items-center gap-2 text-sky-400 font-bold text-base">
+            <i class="fa-solid fa-cube"></i>
+            <span>${blueprintData.title}</span>
+          </div>
+          <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold border border-sky-500/30">Gemini JSON Blueprint</span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">${blueprintData.executiveSummary}</p>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb"></i> Key Insights
+          </div>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 pl-1">
+            ${blueprintData.keyInsights.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check"></i> Recommended Action Steps
+          </div>
+          <ol class="list-decimal list-inside text-xs text-slate-300 space-y-1 pl-1">
+            ${blueprintData.recommendedActionSteps.map(step => `<li>${step}</li>`).join('')}
+          </ol>
+        </div>
+
+        <div class="p-3 bg-gpt-sidebar rounded-xl border border-purple-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-purple-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-palette"></i> Studio Image Spec
+            </span>
+            <button class="btn-gen-blueprint-img px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Image
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-400">
+            <strong>Concept:</strong> ${blueprintData.studioImageSpec.conceptTitle}<br>
+            <strong>Mood & Lighting:</strong> ${blueprintData.studioImageSpec.lightingAndMood}
+          </div>
+          <div class="text-[10px] font-mono bg-black/40 p-2 rounded text-slate-300 break-words">
+            ${blueprintData.studioImageSpec.fullImagen4Prompt}
+          </div>
+        </div>
+      `;
+
+      bubbleDiv.appendChild(messageContent);
+      msgDiv.appendChild(avatarDiv);
+      msgDiv.appendChild(bubbleDiv);
+
+      if (messagesContainer) {
+        messagesContainer.appendChild(msgDiv);
+        scrollToBottom();
+      }
+
+      const genImgBtn = messageContent.querySelector('.btn-gen-blueprint-img');
+      if (genImgBtn) {
+        genImgBtn.onclick = async () => {
+          genImgBtn.disabled = true;
+          genImgBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Generating...';
+          try {
+            const imgUrl = await callImagen4API(blueprintData.studioImageSpec.fullImagen4Prompt);
+            renderMessage('model', `Generated artwork for **${blueprintData.studioImageSpec.conceptTitle}**:`, imgUrl);
+          } catch (e) {
+            showToast("Failed to generate blueprint artwork", "fa-triangle-exclamation");
+          } finally {
+            genImgBtn.disabled = false;
+            genImgBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Image';
+          }
+        };
+      }
+    }
+
+    async function handleSendMessage(customPrompt = null) {
+      const userInput = document.getElementById('user-input');
+      const btnSend = document.getElementById('btn-send');
+      const promptText = customPrompt || (userInput ? userInput.value.trim() : '');
+      if (!promptText && !state.attachedFile && !state.attachedImage) return;
+      if (state.isGenerating) return;
+
+      state.isGenerating = true;
+      if (btnSend) btnSend.disabled = true;
+      if (userInput) {
+        userInput.value = '';
+        autoResizeTextarea();
+      }
+
+      const attached = state.attachedImage;
+      const attachedFile = state.attachedFile;
+      clearAttachment();
+
+      const imageForEdit = attached || state.lastImage;
+
+      let renderText = promptText;
+      if (attachedFile) {
+        renderText = `[File: ${attachedFile.name}]\n` + promptText;
+      }
+
+      if (attached && attached.isImage) {
+        renderMessage('user', renderText, `data:${attached.mimeType};base64,${attached.base64}`);
+        state.lastImage = attached;
+      } else {
+        renderMessage('user', renderText);
+      }
+
+      const typingId = createTypingIndicator();
+
+      let effectiveModel = state.model;
+      if (effectiveModel === 'anything-auto') {
+        effectiveModel = autoDetectUserIntent(promptText, attached, !!imageForEdit);
+      }
+
+      try {
+        if (effectiveModel === 'imagen-4') {
+          const imgUrl = await callImagen4API(promptText);
+          removeTypingIndicator(typingId);
+          renderMessage('model', `Generated Studio Artwork for: "${promptText}"`, imgUrl);
+
+          const match = imgUrl.match(/^data:(image\/\w+);base64,(.+)$/);
+          if (match) {
+            state.lastImage = { mimeType: match[1], base64: match[2] };
+          }
+        } else if (effectiveModel === 'gemini-image-edit') {
+          if (!imageForEdit) {
+            removeTypingIndicator(typingId);
+            renderMessage('model', "Please attach a photo using the paperclip icon first to perform photo editing.");
+          } else {
+            const editedUrl = await callGeminiImageEditAPI(imageForEdit.base64, imageForEdit.mimeType, promptText);
+            removeTypingIndicator(typingId);
+            if (editedUrl) {
+              renderMessage('model', `Edited photo: "${promptText}"`, editedUrl);
+              const match = editedUrl.match(/^data:(image\/\w+);base64,(.+)$/);
+              if (match) {
+                state.lastImage = { mimeType: match[1], base64: match[2] };
+              }
+            } else {
+              renderMessage('model', "Unable to edit photo with the given prompt. Please try again.");
+            }
+          }
+        } else if (effectiveModel === 'extract-code') {
+          if (!imageForEdit) {
+            removeTypingIndicator(typingId);
+            renderMessage('model', "Please attach a design or screenshot photo first to extract code.");
+          } else {
+            const extractedResult = await callVisionCodeExtractorAPI(imageForEdit.base64, imageForEdit.mimeType);
+            removeTypingIndicator(typingId);
+            renderMessage('model', extractedResult);
+          }
+        } else if (effectiveModel === 'structured-architect') {
+          const blueprintData = await callStructuredArchitectAPI(promptText);
+          removeTypingIndicator(typingId);
+          renderStructuredBlueprintMessage(blueprintData);
+        } else {
+          const response = await callGeminiChatAPI(promptText, state.chatHistory, attached, attachedFile);
+          removeTypingIndicator(typingId);
+          renderMessage('model', response.text, null, response.sources);
+
+          state.chatHistory.push({ role: 'user', parts: [{ text: promptText }] });
+          state.chatHistory.push({ role: 'model', parts: [{ text: response.text }] });
+        }
+      } catch (err) {
+        console.error("API Processing Error:", err);
+        removeTypingIndicator(typingId);
+        renderMessage('model', `Error processing request: ${err.message || 'Please check your input or network connection and try again.'}`);
+      } finally {
+        state.isGenerating = false;
+        if (btnSend) btnSend.disabled = false;
+      }
+    }
+
+    function clearAttachment() {
+      const imageAttachmentPreview = document.getElementById('image-attachment-preview');
+      const fileInput = document.getElementById('file-input');
+      state.attachedImage = null;
+      state.attachedFile = null;
+      if (imageAttachmentPreview) imageAttachmentPreview.classList.add('hidden');
+      if (fileInput) fileInput.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const systemPromptInput = document.getElementById('system-prompt-input');
+      const userInput = document.getElementById('user-input');
+      const chatForm = document.getElementById('chat-form');
+      const btnSend = document.getElementById('btn-send');
+      const btnModelSelect = document.getElementById('btn-model-select');
+      const modelDropdown = document.getElementById('model-dropdown');
+      const currentModelLabel = document.getElementById('current-model-label');
+      const btnAttach = document.getElementById('btn-attach');
+      const fileInput = document.getElementById('file-input');
+      const attachedImgThumb = document.getElementById('attached-img-thumb');
+      const attachedImgName = document.getElementById('attached-img-name');
+      const imageAttachmentPreview = document.getElementById('image-attachment-preview');
+      const btnRemoveAttachment = document.getElementById('btn-remove-attachment');
+      const btnExtractCode = document.getElementById('btn-extract-code');
+      const btnQuickImage = document.getElementById('btn-quick-image');
+      const btnToggleSearch = document.getElementById('btn-toggle-search');
+      const searchDot = document.getElementById('search-dot');
+      const btnToggleVoice = document.getElementById('btn-toggle-voice');
+      const voiceIcon = document.getElementById('voice-icon');
+      const voiceDot = document.getElementById('voice-dot');
+      const btnOpenSidebarMobile = document.getElementById('btn-open-sidebar-mobile');
+      const btnCloseSidebarMobile = document.getElementById('btn-close-sidebar-mobile');
+      const sidebar = document.getElementById('sidebar');
+      const btnOpenMemoryModal = document.getElementById('btn-open-memory-modal');
+      const memoryModal = document.getElementById('memory-modal');
+      const btnCloseMemory = document.getElementById('btn-close-memory');
+      const btnSaveMemory = document.getElementById('btn-save-memory');
+      const btnResetPrompt = document.getElementById('btn-reset-prompt');
+      const btnOpenPodcast = document.getElementById('btn-open-podcast');
+      const podcastModal = document.getElementById('podcast-modal');
+      const btnClosePodcast = document.getElementById('btn-close-podcast');
+      const btnGeneratePodcast = document.getElementById('btn-generate-podcast');
+      const podcastTopicInput = document.getElementById('podcast-topic-input');
+      const podcastAudioPlayer = document.getElementById('podcast-audio-player');
+      const podcastPlayerContainer = document.getElementById('podcast-player-container');
+      const btnCloseImageModal = document.getElementById('btn-close-image-modal');
+      const imageModal = document.getElementById('image-modal');
+      const sidebarImageModeBtn = document.getElementById('sidebar-image-mode-btn');
+      const sidebarPhotoEditBtn = document.getElementById('sidebar-photo-edit-btn');
+      const btnToggleTheme = document.getElementById('btn-toggle-theme');
+
+      if (systemPromptInput) {
+        systemPromptInput.value = state.systemPrompt;
+      }
+
+      if (userInput) {
+        userInput.addEventListener('input', autoResizeTextarea);
+        userInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (chatForm) chatForm.requestSubmit();
+          }
+        });
+      }
+
+      if (chatForm) {
+        chatForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          handleSendMessage();
+        });
+      }
+
+      document.querySelectorAll('.hero-starter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prompt = btn.querySelector('.text-xs.text-slate-300')?.innerText.replace(/^"|"$/g, '');
+          if (prompt) handleSendMessage(prompt);
+        });
+      });
+
+      if (btnModelSelect && modelDropdown) {
+        btnModelSelect.addEventListener('click', () => {
+          modelDropdown.classList.toggle('hidden');
+        });
+      }
+
+      document.querySelectorAll('.model-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          state.model = opt.dataset.model;
+          if (currentModelLabel) {
+            if (state.model === 'anything-auto') currentModelLabel.innerText = 'Anything Creative Auto (Universal)';
+            if (state.model === 'gemini-2.5-flash-preview-09-2025') currentModelLabel.innerText = 'Anything Creative Ultra (Chat)';
+            if (state.model === 'imagen-4') currentModelLabel.innerText = 'Imagen 4 Studio (Image Gen)';
+            if (state.model === 'gemini-image-edit') currentModelLabel.innerText = 'Photo Editor Pro (Gemini)';
+            if (state.model === 'structured-architect') currentModelLabel.innerText = 'Structured Blueprint Architect';
+          }
+
+          if (modelDropdown) modelDropdown.classList.add('hidden');
+          showToast(`Active mode set to ${currentModelLabel ? currentModelLabel.innerText : state.model}`, "fa-sliders");
+        });
+      });
+
+      if (btnAttach && fileInput) {
+        btnAttach.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const isImage = file.type.startsWith('image/');
+
+          if (isImage) {
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+              const b64 = evt.target.result.split(',')[1];
+              state.attachedImage = {
+                base64: b64,
+                mimeType: file.type,
+                name: file.name,
+                isImage: true
+              };
+              if (attachedImgThumb) attachedImgThumb.src = evt.target.result;
+              if (attachedImgName) attachedImgName.innerText = file.name;
+              if (imageAttachmentPreview) imageAttachmentPreview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+          } else {
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+              state.attachedFile = {
+                name: file.name,
+                mimeType: file.type || 'text/plain',
+                textContent: evt.target.result
+              };
+              if (attachedImgThumb) attachedImgThumb.src = 'https://placehold.co/100x100/10a37f/ffffff?text=FILE';
+              if (attachedImgName) attachedImgName.innerText = file.name;
+              if (imageAttachmentPreview) imageAttachmentPreview.classList.remove('hidden');
+            };
+            reader.readAsText(file);
+          }
+        });
+      }
+
+      if (btnRemoveAttachment) {
+        btnRemoveAttachment.addEventListener('click', clearAttachment);
+      }
+
+      if (btnExtractCode) {
+        btnExtractCode.addEventListener('click', async () => {
+          if (!state.attachedImage) return;
+
+          btnExtractCode.disabled = true;
+          btnExtractCode.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Extracting...';
+
+          const attached = state.attachedImage;
+          clearAttachment();
+
+          renderMessage('user', "Extract production-ready HTML code & visual design from photo", `data:${attached.mimeType};base64,${attached.base64}`);
+          const typingId = createTypingIndicator();
+
+          try {
+            const extractedResult = await callVisionCodeExtractorAPI(attached.base64, attached.mimeType);
+            removeTypingIndicator(typingId);
+            renderMessage('model', extractedResult);
+          } catch (e) {
+            removeTypingIndicator(typingId);
+            renderMessage('model', "Unable to extract code from photo at this moment.");
+          } finally {
+            btnExtractCode.disabled = false;
+            btnExtractCode.innerHTML = '<i class="fa-solid fa-code text-[10px]"></i> Extract Code';
+          }
+        });
+      }
+
+      if (btnQuickImage) {
+        btnQuickImage.addEventListener('click', () => {
+          state.model = 'imagen-4';
+          if (currentModelLabel) currentModelLabel.innerText = 'Imagen 4 Studio (Image Gen)';
+          if (userInput) {
+            userInput.placeholder = 'Describe the studio image you want to generate...';
+            userInput.focus();
+          }
+          showToast("Switched to Imagen 4 Mode", "fa-palette");
+        });
+      }
+
+      if (btnToggleSearch) {
+        btnToggleSearch.addEventListener('click', () => {
+          state.searchGrounding = !state.searchGrounding;
+          if (searchDot) {
+            if (state.searchGrounding) {
+              searchDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+              showToast("Web Search Grounding Enabled", "fa-globe");
+            } else {
+              searchDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+              showToast("Web Search Grounding Disabled", "fa-globe");
+            }
+          }
+        });
+      }
+
+      if (btnToggleVoice) {
+        btnToggleVoice.addEventListener('click', () => {
+          state.voiceOutput = !state.voiceOutput;
+          if (voiceIcon && voiceDot) {
+            if (state.voiceOutput) {
+              voiceIcon.className = 'fa-solid fa-volume-high text-emerald-400';
+              voiceDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+              showToast("Voice Response Active", "fa-volume-high");
+            } else {
+              voiceIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
+              voiceDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+              showToast("Voice Response Disabled", "fa-volume-xmark");
+            }
+          }
+        });
+      }
+
+      if (btnOpenSidebarMobile && sidebar) {
+        btnOpenSidebarMobile.addEventListener('click', () => {
+          sidebar.classList.remove('-translate-x-full');
+        });
+      }
+      if (btnCloseSidebarMobile && sidebar) {
+        btnCloseSidebarMobile.addEventListener('click', () => {
+          sidebar.classList.add('-translate-x-full');
+        });
+      }
+
+      if (btnOpenMemoryModal && memoryModal && systemPromptInput) {
+        btnOpenMemoryModal.addEventListener('click', () => {
+          systemPromptInput.value = state.systemPrompt;
+          const apiKeyInput = document.getElementById('api-key-input');
+          if (apiKeyInput) {
+            apiKeyInput.value = API_KEY;
+          }
+          memoryModal.classList.remove('hidden');
+        });
+      }
+      if (btnCloseMemory && memoryModal) {
+        btnCloseMemory.addEventListener('click', () => {
+          memoryModal.classList.add('hidden');
+        });
+      }
+      if (btnSaveMemory && memoryModal && systemPromptInput) {
+        btnSaveMemory.addEventListener('click', () => {
+          state.systemPrompt = systemPromptInput.value.trim();
+          const apiKeyInput = document.getElementById('api-key-input');
+          if (apiKeyInput) {
+            API_KEY = apiKeyInput.value.trim();
+            localStorage.setItem('gemini_api_key', API_KEY);
+          }
+          memoryModal.classList.add('hidden');
+          showToast("Settings & API Key Saved", "fa-brain");
+        });
+      }
+      if (btnResetPrompt && systemPromptInput) {
+        btnResetPrompt.addEventListener('click', () => {
+          state.systemPrompt = DEFAULT_SYSTEM_PROMPT;
+          systemPromptInput.value = DEFAULT_SYSTEM_PROMPT;
+          showToast("Reset to Default System Prompt", "fa-rotate-left");
+        });
+      }
+
+      if (btnOpenPodcast && podcastModal) {
+        btnOpenPodcast.addEventListener('click', () => {
+          podcastModal.classList.remove('hidden');
+        });
+      }
+      if (btnClosePodcast && podcastModal) {
+        btnClosePodcast.addEventListener('click', () => {
+          podcastModal.classList.add('hidden');
+        });
+      }
+      if (btnGeneratePodcast && podcastTopicInput && podcastAudioPlayer && podcastPlayerContainer) {
+        btnGeneratePodcast.addEventListener('click', async () => {
+          const topic = podcastTopicInput.value.trim();
+          if (!topic) return;
+
+          btnGeneratePodcast.disabled = true;
+          btnGeneratePodcast.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Generating Podcast...';
+
+          try {
+            const audioUrl = await callMultiSpeakerPodcastAPI(topic);
+            podcastAudioPlayer.src = audioUrl;
+            podcastPlayerContainer.classList.remove('hidden');
+            podcastAudioPlayer.play();
+            showToast("Podcast generated successfully!", "fa-podcast");
+          } catch (e) {
+            showToast("Podcast generation failed. Try another topic.", "fa-triangle-exclamation");
+          } finally {
+            btnGeneratePodcast.disabled = false;
+            btnGeneratePodcast.innerHTML = '<i class="fa-solid fa-play"></i><span>Create Podcast</span>';
+          }
+        });
+      }
+
+      if (btnCloseImageModal && imageModal) {
+        btnCloseImageModal.addEventListener('click', () => {
+          imageModal.classList.add('hidden');
+        });
+      }
+
+      const sandboxModal = document.getElementById('sandbox-modal');
+      const sandboxIframe = document.getElementById('sandbox-iframe');
+      const sandboxIframeWrapper = document.getElementById('sandbox-iframe-wrapper');
+      const btnCloseSandbox = document.getElementById('btn-close-sandbox');
+      const btnRefreshPreview = document.getElementById('btn-refresh-preview');
+      const btnExportCode = document.getElementById('btn-export-code');
+      const btnVpDesktop = document.getElementById('btn-vp-desktop');
+      const btnVpTablet = document.getElementById('btn-vp-tablet');
+      const btnVpMobile = document.getElementById('btn-vp-mobile');
+
+      let currentActiveCode = '';
+
+      window.openLiveSandbox = function(code) {
+        currentActiveCode = code;
+        let finalCode = code;
+        
+        if (!code.toLowerCase().includes('<!doctype html>') && !code.toLowerCase().includes('<html')) {
+          finalCode = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 p-4 font-sans">
+${code}
+</body>
+</html>`;
+        }
+
+        if (sandboxIframe && sandboxModal) {
+          sandboxIframe.srcdoc = finalCode;
+          sandboxModal.classList.remove('hidden');
+          showToast("Live Preview Active", "fa-play");
+        }
+      };
+
+      window.exportCodeFile = function(code) {
+        const blob = new Blob([code], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Anything_Creative_App.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported HTML code file!", "fa-download");
+      };
+
+      if (btnCloseSandbox && sandboxModal) {
+        btnCloseSandbox.addEventListener('click', () => {
+          sandboxModal.classList.add('hidden');
+        });
+      }
+
+      if (btnRefreshPreview) {
+        btnRefreshPreview.addEventListener('click', () => {
+          if (currentActiveCode) window.openLiveSandbox(currentActiveCode);
+        });
+      }
+
+      if (btnExportCode) {
+        btnExportCode.addEventListener('click', () => {
+          if (currentActiveCode) exportCodeFile(currentActiveCode);
+        });
+      }
+
+      if (btnVpDesktop && btnVpTablet && btnVpMobile && sandboxIframeWrapper) {
+        btnVpDesktop.addEventListener('click', () => {
+          sandboxIframeWrapper.className = 'flex-1 w-full bg-slate-900 rounded-2xl border border-gpt-borderDark overflow-hidden flex items-center justify-center transition-all duration-300 shadow-2xl relative';
+          btnVpDesktop.className = 'px-2.5 py-1 rounded-lg bg-gpt-accent text-white font-medium transition';
+          btnVpTablet.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+          btnVpMobile.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+        });
+
+        btnVpTablet.addEventListener('click', () => {
+          sandboxIframeWrapper.className = 'flex-1 w-[768px] max-w-full mx-auto bg-slate-900 rounded-2xl border border-gpt-borderDark overflow-hidden flex items-center justify-center transition-all duration-300 shadow-2xl relative my-auto';
+          btnVpTablet.className = 'px-2.5 py-1 rounded-lg bg-gpt-accent text-white font-medium transition';
+          btnVpDesktop.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+          btnVpMobile.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+        });
+
+        btnVpMobile.addEventListener('click', () => {
+          sandboxIframeWrapper.className = 'flex-1 w-[385px] max-w-full mx-auto bg-slate-900 rounded-2xl border border-gpt-borderDark overflow-hidden flex items-center justify-center transition-all duration-300 shadow-2xl relative my-auto';
+          btnVpMobile.className = 'px-2.5 py-1 rounded-lg bg-gpt-accent text-white font-medium transition';
+          btnVpDesktop.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+          btnVpTablet.className = 'px-2.5 py-1 rounded-lg hover:bg-gpt-sidebarHover text-slate-400 transition';
+        });
+      }
+
+      document.querySelectorAll('.btn-quick-iterate').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.innerText.replace(/^[^\w\s]+/, '').trim();
+          if (sandboxModal) sandboxModal.classList.add('hidden');
+          if (userInput) {
+            userInput.value = `Based on the code generated above, please ${text}. Maintain the full single-file runnable HTML structure.`;
+            autoResizeTextarea();
+            userInput.focus();
+          }
+        });
+      });
+
+      if (sidebarImageModeBtn && currentModelLabel && userInput) {
+        sidebarImageModeBtn.addEventListener('click', () => {
+          state.model = 'imagen-4';
+          currentModelLabel.innerText = 'Imagen 4 Studio (Image Gen)';
+          userInput.placeholder = 'Describe the studio image you want to generate...';
+          showToast("Switched to Imagen 4 Studio Mode", "fa-palette");
+        });
+      }
+
+      if (sidebarPhotoEditBtn && currentModelLabel && fileInput) {
+        sidebarPhotoEditBtn.addEventListener('click', () => {
+          state.model = 'gemini-image-edit';
+          currentModelLabel.innerText = 'Photo Editor Pro (Gemini)';
+          fileInput.click();
+          showToast("Photo Editor Active: Upload photo to begin", "fa-image");
+        });
+      }
+
+      if (btnToggleTheme) {
+        btnToggleTheme.addEventListener('click', () => {
+          state.isDarkMode = !state.isDarkMode;
+          const themeIcon = document.getElementById('theme-icon');
+          const themeText = document.getElementById('theme-text');
+          if (state.isDarkMode) {
+            document.documentElement.classList.add('dark');
+            if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-indigo-400';
+            if (themeText) themeText.innerText = 'Dark mode';
+          } else {
+            document.documentElement.classList.remove('dark');
+            if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-amber-400';
+            if (themeText) themeText.innerText = 'Light mode';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
