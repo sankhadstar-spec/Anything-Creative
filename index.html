@@ -912,16 +912,33 @@ CRITICAL INSTRUCTIONS:
 
     async function fetchWithRetry(url, options, maxRetries = 5) {
       const delays = [1000, 2000, 4000, 8000, 16000];
+      // Errors that will NEVER succeed on retry — fail fast instead of burning ~30s of backoff.
+      const NON_RETRYABLE_STATUS = new Set([400, 401, 403, 404]);
       for (let i = 0; i <= maxRetries; i++) {
         try {
           const response = await fetch(url, options);
           if (response.ok) return response;
+          if (NON_RETRYABLE_STATUS.has(response.status)) return response; // surface immediately
           if (i === maxRetries) return response;
         } catch (err) {
           if (err.name === 'AbortError') throw err; // user stopped generation — don't retry
           if (i === maxRetries) throw err;
         }
         await new Promise(r => setTimeout(r, delays[i] || 1000));
+      }
+    }
+
+    async function extractApiErrorMessage(response) {
+      try {
+        const data = await response.clone().json();
+        return data?.error?.message || `HTTP ${response.status}`;
+      } catch {
+        try {
+          const text = await response.clone().text();
+          return text?.slice(0, 200) || `HTTP ${response.status}`;
+        } catch {
+          return `HTTP ${response.status}`;
+        }
       }
     }
 
@@ -1004,34 +1021,106 @@ CRITICAL INSTRUCTIONS:
 
     async function callImagen4API(prompt) {
       const key = getApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${key}`;
 
-      const payload = {
-        instances: [{ prompt: prompt }],
-        parameters: { sampleCount: 1 }
-      };
+      if (key) {
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${key}`;
+          const payload = { instances: [{ prompt: prompt }], parameters: { sampleCount: 1 } };
+          const response = await fetchWithRetry(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 2);
 
+          if (response && response.ok) {
+            const data = await response.json();
+            const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+            if (b64) return `data:image/png;base64,${b64}`;
+            throw new Error("No image prediction returned.");
+          }
+          const errMsg = response ? await extractApiErrorMessage(response) : 'network error';
+          console.warn('Imagen 4 failed, switching to free image backup:', errMsg);
+          showToast('Imagen 4 unavailable — using free backup image engine', 'fa-bolt');
+        } catch (err) {
+          console.warn('Imagen 4 failed, switching to free image backup:', err.message);
+        }
+      }
+
+      // Free, keyless backstop — Pollinations image generation. Always available, no quota to run out.
+      const seed = Math.floor(Math.random() * 1000000);
+      const freeUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${seed}`;
+      const imgResponse = await fetch(freeUrl);
+      if (!imgResponse.ok) throw new Error('Both Imagen 4 and the free backup image engine failed. Check your internet connection.');
+      const blob = await imgResponse.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    const GEMINI_MODEL_CHAIN = ['gemini-2.5-flash-preview-09-2025', 'gemini-2.5-flash', 'gemini-1.5-flash'];
+
+    async function callSingleGeminiModel(modelName, payload, signal) {
+      const key = getApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`;
       const response = await fetchWithRetry(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+        body: JSON.stringify(payload),
+        signal
+      }, 2); // fewer retries per model since we have other models/providers to fall through to
 
       if (!response || !response.ok) {
-        const errText = response ? await response.text() : 'Network error';
-        throw new Error(`Imagen 4 generation failed: ${errText}`);
+        const msg = response ? await extractApiErrorMessage(response) : 'network error';
+        throw new Error(`${modelName}: ${msg}`);
       }
 
       const data = await response.json();
-      const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-      if (b64) return `data:image/png;base64,${b64}`;
-      throw new Error("No image prediction returned.");
+      const candidate = data.candidates?.[0];
+      const responseText = candidate?.content?.parts?.map(p => p.text).join('') || '';
+      if (!responseText) throw new Error(`${modelName}: empty response`);
+      const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+      const sources = attributions.map(a => ({
+        title: a.web?.title || a.web?.uri,
+        uri: a.web?.uri
+      })).filter(s => s.uri);
+      return { text: responseText, sources };
+    }
+
+    // Free, no-signup, no-API-key text backstop (Pollinations.ai) — used only when every configured
+    // Gemini model fails or no API key has been entered yet, so chat never hard-stops on the user.
+    async function callFreeFallbackChatAPI(promptText, history, systemInstructionText, attachedFile, signal) {
+      const messages = [{ role: 'system', content: systemInstructionText }];
+      const trimmedHistory = history.length > MAX_API_TURNS ? history.slice(history.length - MAX_API_TURNS) : history;
+      trimmedHistory.forEach(msg => {
+        const text = (msg.parts || []).map(p => p.text || '').join(' ');
+        if (text) messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: text });
+      });
+      let fullPromptText = promptText;
+      if (attachedFile && attachedFile.textContent) {
+        fullPromptText += `\n\n[ATTACHED FILE CONTENT: "${attachedFile.name}"]\n${attachedFile.textContent}`;
+      }
+      messages.push({ role: 'user', content: fullPromptText });
+
+      const response = await fetchWithRetry('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai', messages, referrer: 'AnythingCreative-SHANKH' }),
+        signal
+      }, 2);
+
+      if (!response || !response.ok) {
+        throw new Error('Free fallback provider also failed — check your internet connection.');
+      }
+      const data = await response.json();
+      const responseText = data?.choices?.[0]?.message?.content || '';
+      if (!responseText) throw new Error('Free fallback provider returned an empty response.');
+      return { text: responseText, sources: [] };
     }
 
     async function callGeminiChatAPI(promptText, history = [], attached = null, attachedFile = null, signal = null) {
-      const key = getApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
-
       const currentDateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       const systemInstructionText = `${state.systemPrompt}${PERSONA_PROMPTS[state.persona] || ''}\n\nIMPORTANT REAL-TIME CONTEXT: Today is ${currentDateStr}. Always consider today's date as ${currentDateStr}. Retrieve live data using Google Search grounding for links and recent events.${buildMemoryPromptBlock()}`;
 
@@ -1072,27 +1161,31 @@ CRITICAL INSTRUCTIONS:
         payload.tools = [{ google_search: {} }];
       }
 
-      const response = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal
-      });
+      const errors = [];
+      const key = getApiKey();
 
-      if (!response || !response.ok) {
-        throw new Error("Chat request failed.");
+      if (key) {
+        for (const modelName of GEMINI_MODEL_CHAIN) {
+          try {
+            return await callSingleGeminiModel(modelName, payload, signal);
+          } catch (err) {
+            if (err.name === 'AbortError') throw err;
+            errors.push(err.message);
+            console.warn('Gemini model failed, trying next in chain:', err.message);
+          }
+        }
+        showToast('All Gemini models failed — switching to free backup engine', 'fa-bolt');
       }
 
-      const data = await response.json();
-      const candidate = data.candidates?.[0];
-      const responseText = candidate?.content?.parts?.map(p => p.text).join('') || "No text returned.";
-      const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
-      const sources = attributions.map(a => ({
-        title: a.web?.title || a.web?.uri,
-        uri: a.web?.uri
-      })).filter(s => s.uri);
-
-      return { text: responseText, sources };
+      // No key configured, or every Gemini model in the chain failed — fall through to the free,
+      // keyless provider so the conversation never truly dies.
+      try {
+        return await callFreeFallbackChatAPI(promptText, history, systemInstructionText, attachedFile, signal);
+      } catch (err) {
+        if (err.name === 'AbortError') throw err;
+        errors.push(err.message);
+        throw new Error(errors[errors.length - 1] || 'Chat request failed.');
+      }
     }
 
     async function callStructuredArchitectAPI(userQuery) {
