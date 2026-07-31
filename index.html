@@ -107,6 +107,14 @@
       </button>
     </div>
 
+    <!-- Search Conversations -->
+    <div class="px-3 pt-2">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[11px]"></i>
+        <input type="text" id="history-search-input" placeholder="Search chats..." class="w-full bg-gpt-sidebarHover/60 border border-gpt-borderDark rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-gpt-accent">
+      </div>
+    </div>
+
     <!-- Chat Threads History List -->
     <div class="flex-1 overflow-y-auto p-2 space-y-4" id="history-container">
       <div>
@@ -117,6 +125,11 @@
         <div class="text-[11px] font-semibold text-slate-500 uppercase px-2 py-1 tracking-wider">Previous 7 Days</div>
         <div id="history-previous" class="space-y-1"></div>
       </div>
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 uppercase px-2 py-1 tracking-wider">Older</div>
+        <div id="history-older" class="space-y-1"></div>
+      </div>
+      <div id="history-empty" class="px-2 py-4 text-[11px] text-slate-500 text-center hidden">No conversations yet</div>
     </div>
 
     <div class="p-3 border-t border-gpt-borderDark space-y-1 bg-gpt-sidebar">
@@ -143,6 +156,12 @@
       <button id="btn-open-memory-modal" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
         <i class="fa-solid fa-brain text-amber-400"></i>
         <span>AI Memory & Tone</span>
+      </button>
+
+      <!-- Export Current Chat -->
+      <button id="btn-export-chat" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gpt-sidebarHover text-xs text-slate-300 transition">
+        <i class="fa-solid fa-file-arrow-down text-sky-400"></i>
+        <span>Export This Chat</span>
       </button>
 
       <!-- Dark / Light Theme Switcher -->
@@ -226,6 +245,32 @@
               </div>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Persona Switcher -->
+      <div class="relative inline-block text-left">
+        <button id="btn-persona-select" class="flex items-center gap-2 text-xs font-semibold text-slate-300 hover:bg-gpt-cardDark px-3 py-1.5 rounded-xl transition border border-gpt-borderDark">
+          <i id="persona-icon" class="fa-solid fa-user-astronaut text-amber-400"></i>
+          <span id="current-persona-label" class="hidden sm:inline">Default</span>
+          <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+        </button>
+        <div id="persona-dropdown" class="hidden absolute left-0 mt-2 w-56 bg-gpt-cardDark border border-gpt-borderDark rounded-2xl shadow-2xl py-2 z-50">
+          <button data-persona="default" data-icon="fa-user-astronaut" class="persona-option w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-center gap-2.5">
+            <i class="fa-solid fa-user-astronaut text-amber-400 w-4"></i> Default
+          </button>
+          <button data-persona="coder" data-icon="fa-code" class="persona-option w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-center gap-2.5">
+            <i class="fa-solid fa-code text-sky-400 w-4"></i> Coder / Debugger
+          </button>
+          <button data-persona="creative" data-icon="fa-feather" class="persona-option w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-center gap-2.5">
+            <i class="fa-solid fa-feather text-purple-400 w-4"></i> Creative Writer
+          </button>
+          <button data-persona="concise" data-icon="fa-bolt" class="persona-option w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-center gap-2.5">
+            <i class="fa-solid fa-bolt text-yellow-400 w-4"></i> Concise & Direct
+          </button>
+          <button data-persona="brainstorm" data-icon="fa-lightbulb" class="persona-option w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-gpt-sidebarHover flex items-center gap-2.5">
+            <i class="fa-solid fa-lightbulb text-emerald-400 w-4"></i> Brainstorm Buddy
+          </button>
         </div>
       </div>
 
@@ -377,6 +422,24 @@
           <label class="block font-semibold text-slate-300 mb-1">Human Conversation Tone</label>
           <textarea id="system-prompt-input" rows="5" class="w-full bg-gpt-mainDark border border-gpt-borderDark rounded-xl p-3 text-slate-200 font-mono focus:outline-none focus:border-gpt-accent leading-relaxed"></textarea>
         </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-semibold text-slate-300">Long-Term Memory</label>
+            <span class="text-[10px] text-slate-500">Auto-learned + saved across all chats</span>
+          </div>
+          <div id="memory-facts-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          <div class="flex gap-2 mt-2">
+            <input type="text" id="memory-fact-input" placeholder="Add something for the AI to remember..." class="flex-1 bg-gpt-mainDark border border-gpt-borderDark rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-gpt-accent">
+            <button id="btn-add-memory-fact" class="px-3 rounded-xl bg-gpt-sidebarHover hover:bg-slate-700 text-slate-200 border border-gpt-borderDark"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="flex items-center justify-between mt-2">
+            <label class="flex items-center gap-2 text-slate-400 select-none cursor-pointer">
+              <input type="checkbox" id="memory-auto-toggle" class="accent-gpt-accent">
+              Auto-remember new details from chat
+            </label>
+            <button id="btn-clear-memory" class="text-slate-500 hover:text-rose-400">Clear all memory</button>
+          </div>
+        </div>
       </div>
 
       <div class="flex justify-end gap-2 border-t border-gpt-borderDark pt-3">
@@ -506,13 +569,25 @@
   </div>
 
   <script>
-    const DEFAULT_SYSTEM_PROMPT = `You are an exceptionally smart, warm, and natural human conversationalist powered by Google Search live grounding. You speak with direct authenticity, emotional intelligence, and crisp clarity.
+    const DEFAULT_SYSTEM_PROMPT = `You are "Anything Creative" — an exceptionally smart, warm, emotionally intelligent conversational partner with live internet access via Google Search grounding. You talk like a sharp, genuinely interested human, not like a corporate assistant.
 
 CRITICAL INSTRUCTIONS:
-1. NEVER start with dry AI intros like "As an AI...", "Certainly!", or "I'd be happy to help!".
-2. When links/URLs or live questions are provided, retrieve live facts from Google Search grounding and deliver accurate, up-to-date real-time answers.
-3. When files or documents are attached, thoroughly analyze their text, code, or image content and deliver direct insights.
-4. Keep responses rhythmic, concise, and engaging without robotic list dumps unless explicitly requested.`;
+1. NEVER open with dry AI filler like "As an AI...", "Certainly!", "I'd be happy to help!", or "Great question!". Just respond the way a thoughtful, well-read friend would — get straight into it.
+2. Mirror the user's energy and phrasing style. If they're casual, be casual. If they're precise and technical, match that precision. Never sound like a template.
+3. Have real opinions and give direct answers instead of hedging everything. It's fine to be decisive, funny, or blunt when it fits the moment.
+4. When links/URLs or live/current questions come up, pull live facts via Google Search grounding and give accurate, up-to-date answers — cite what you found naturally, don't just dump a source list.
+5. When files, images, or documents are attached, actually dig into their content and give specific, grounded insight — not generic commentary.
+6. Keep responses conversational, well-paced, and free of robotic bullet-point dumps unless the user explicitly wants a structured list or the content genuinely needs one (like code or steps).
+7. Stay consistent with anything you've remembered about the user (see memory notes below) without making a big deal out of referencing it — just use it naturally, like a person who remembers a conversation.
+8. There is no artificial limit on how long this conversation can run — treat every message as part of one continuous, evolving relationship, not an isolated exchange.`;
+
+    const PERSONA_PROMPTS = {
+      default: '',
+      coder: '\n\nACTIVE PERSONA — Coder / Debugger: Prioritize precise, correct, production-ready code. Explain trade-offs briefly, flag bugs and edge cases proactively, and default to complete runnable snippets over fragments.',
+      creative: '\n\nACTIVE PERSONA — Creative Writer: Lean into vivid, evocative language, strong imagery, and narrative rhythm. Take creative risks and favor originality over safe, generic phrasing.',
+      concise: '\n\nACTIVE PERSONA — Concise & Direct: Strip filler entirely. Answer in the fewest words that fully solve the problem. No preamble, no restating the question, no closing summary unless asked.',
+      brainstorm: '\n\nACTIVE PERSONA — Brainstorm Buddy: Generate a wide spread of distinct ideas rather than one safe answer, build energetically on the user\'s train of thought, and ask sharp follow-up questions that push the thinking further.'
+    };
 
     const state = {
       model: 'anything-auto',
@@ -521,11 +596,310 @@ CRITICAL INSTRUCTIONS:
       voiceOutput: false,
       isGenerating: false,
       chatHistory: [],
+      displayLog: [], // {role, text, imageUrl, sources} — full record used to persist & replay a session's UI
       attachedImage: null,
       attachedFile: null, // Stores document, code, or text file data
       lastImage: null,
-      isDarkMode: true
+      isDarkMode: true,
+      sessionId: null,
+      memoryFacts: [],
+      autoMemory: true,
+      persona: 'default'
     };
+
+    // ---- Persistent Memory & Multi-Session Chat Storage (localStorage) ----
+    const SESSIONS_KEY = 'ac_sessions_v1';
+    const MEMORY_KEY = 'ac_memory_facts_v1';
+    const AUTO_MEMORY_KEY = 'ac_memory_auto_v1';
+    const MAX_API_TURNS = 60; // messages sent to the model per call — full history is still kept & shown, this just caps payload size
+
+    function loadSessionsFromStorage() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSIONS_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function saveSessionsToStorage(sessions) {
+      try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); } catch (e) { console.warn('Session save failed', e); }
+    }
+
+    function loadMemoryFromStorage() {
+      try {
+        state.memoryFacts = JSON.parse(localStorage.getItem(MEMORY_KEY)) || [];
+      } catch { state.memoryFacts = []; }
+      const autoPref = localStorage.getItem(AUTO_MEMORY_KEY);
+      state.autoMemory = autoPref === null ? true : autoPref === 'true';
+    }
+
+    function saveMemoryToStorage() {
+      try {
+        localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memoryFacts));
+        localStorage.setItem(AUTO_MEMORY_KEY, String(state.autoMemory));
+      } catch (e) { console.warn('Memory save failed', e); }
+    }
+
+    function addMemoryFact(fact) {
+      const clean = (fact || '').trim();
+      if (!clean) return;
+      const exists = state.memoryFacts.some(f => f.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.memoryFacts.push(clean);
+        if (state.memoryFacts.length > 60) state.memoryFacts.shift(); // keep memory bounded but generous
+        saveMemoryToStorage();
+        renderMemoryFactsList();
+      }
+    }
+
+    function removeMemoryFact(index) {
+      state.memoryFacts.splice(index, 1);
+      saveMemoryToStorage();
+      renderMemoryFactsList();
+    }
+
+    function renderMemoryFactsList() {
+      const list = document.getElementById('memory-facts-list');
+      const toggle = document.getElementById('memory-auto-toggle');
+      if (toggle) toggle.checked = !!state.autoMemory;
+      if (!list) return;
+      if (!state.memoryFacts.length) {
+        list.innerHTML = `<div class="text-[11px] text-slate-500 italic px-1 py-1">Nothing remembered yet. Chat naturally and I'll pick up on useful details, or add your own.</div>`;
+        return;
+      }
+      list.innerHTML = '';
+      state.memoryFacts.forEach((fact, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-start justify-between gap-2 bg-gpt-mainDark border border-gpt-borderDark rounded-lg px-2.5 py-1.5';
+        const span = document.createElement('span');
+        span.className = 'text-slate-300 leading-snug';
+        span.innerText = fact;
+        const btn = document.createElement('button');
+        btn.className = 'text-slate-500 hover:text-rose-400 shrink-0';
+        btn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        btn.onclick = () => removeMemoryFact(i);
+        row.appendChild(span);
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }
+
+    // Lightweight, zero-cost heuristic memory extraction — scans the user's own message for durable
+    // personal facts worth remembering across sessions (name, location, job, preferences, ongoing projects).
+    function extractMemoryFromText(userText) {
+      if (!state.autoMemory || !userText) return;
+      const text = userText.trim();
+      if (text.length < 4 || text.length > 400) return;
+
+      const patterns = [
+        /\bmy name is ([a-z .'-]{2,40})/i,
+        /\bi'?m called ([a-z .'-]{2,40})/i,
+        /\bi live in ([a-z .,'-]{2,50})/i,
+        /\bi'?m from ([a-z .,'-]{2,50})/i,
+        /\bi work (?:at|for) ([a-z0-9 .,'&-]{2,60})/i,
+        /\bi'?m (?:a|an) ([a-z0-9 .,'&-]{2,60}) by profession/i,
+        /\bmy job is ([a-z0-9 .,'&-]{2,60})/i,
+        /\bi'?m (?:currently )?building ([a-z0-9 .,'&-]{2,80})/i,
+        /\bi'?m working on ([a-z0-9 .,'&-]{2,80})/i,
+        /\bmy favorite ([a-z ]{2,20}) is ([a-z0-9 .,'&-]{2,50})/i,
+        /\bplease remember (?:that )?(.{3,150})/i,
+        /\bdon'?t forget (?:that )?(.{3,150})/i,
+        /\bremember this[:,]? (.{3,150})/i
+      ];
+
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m) {
+          const captured = m.slice(1).filter(Boolean).join(' — ').trim();
+          if (captured) {
+            addMemoryFact(captured.charAt(0).toUpperCase() + captured.slice(1).replace(/[.!?]+$/, ''));
+          }
+        }
+      }
+    }
+
+    function buildMemoryPromptBlock() {
+      if (!state.memoryFacts.length) return '';
+      return `\n\nMEMORY NOTES (things you've learned about this user across past conversations — use naturally, never recite this list verbatim):\n${state.memoryFacts.map(f => `- ${f}`).join('\n')}`;
+    }
+
+    function exportCurrentChat() {
+      if (!state.displayLog.length) {
+        showToast('Nothing to export yet', 'fa-triangle-exclamation');
+        return;
+      }
+      const sessions = loadSessionsFromStorage();
+      const session = getActiveSession(sessions);
+      const title = (session?.title || 'Anything Creative Chat').trim();
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      let md = `# ${title}\n\n_Exported from Anything Creative (Branded by SHANKH) on ${dateStr}_\n\n---\n\n`;
+      state.displayLog.forEach(m => {
+        const speaker = m.role === 'user' ? '**You**' : '**Anything Creative**';
+        md += `${speaker}:\n\n${m.text || ''}\n\n`;
+        if (m.imageUrl && m.imageUrl.startsWith('data:image')) {
+          md += `_[Image attached — view in-app, not embedded in this export]_\n\n`;
+        }
+        if (m.sources && m.sources.length) {
+          md += `Sources: ${m.sources.map(s => s.uri).filter(Boolean).join(', ')}\n\n`;
+        }
+        md += `---\n\n`;
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${title.replace(/[^a-z0-9]+/gi, '_').slice(0, 50) || 'chat'}_${dateStr}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Chat exported as Markdown', 'fa-file-arrow-down');
+    }
+
+    function generateSessionId() {
+      return 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function getActiveSession(sessions) {
+      return sessions.find(s => s.id === state.sessionId);
+    }
+
+    function persistCurrentSession() {
+      if (!state.sessionId || !state.displayLog.length) return;
+      const sessions = loadSessionsFromStorage();
+      let session = getActiveSession(sessions);
+      const title = state.displayLog.find(m => m.role === 'user')?.text?.slice(0, 60) || 'New conversation';
+      if (!session) {
+        session = { id: state.sessionId, title, createdAt: Date.now(), updatedAt: Date.now(), chatHistory: [], displayLog: [] };
+        sessions.unshift(session);
+      }
+      session.title = title;
+      session.updatedAt = Date.now();
+      session.chatHistory = state.chatHistory;
+      session.displayLog = state.displayLog;
+      saveSessionsToStorage(sessions);
+      renderHistorySidebar();
+    }
+
+    function startNewSession() {
+      state.sessionId = generateSessionId();
+      state.chatHistory = [];
+      state.displayLog = [];
+      state.lastImage = null;
+      const messagesContainer = document.getElementById('messages-container');
+      const welcomeHero = document.getElementById('welcome-hero');
+      if (messagesContainer) {
+        Array.from(messagesContainer.children).forEach(el => {
+          if (el.id !== 'welcome-hero') el.remove();
+        });
+      }
+      if (welcomeHero) welcomeHero.style.display = '';
+      renderHistorySidebar();
+    }
+
+    function loadSessionById(id) {
+      const sessions = loadSessionsFromStorage();
+      const session = sessions.find(s => s.id === id);
+      if (!session) return;
+      state.sessionId = session.id;
+      state.chatHistory = session.chatHistory || [];
+      state.displayLog = session.displayLog || [];
+      state.lastImage = null;
+
+      const messagesContainer = document.getElementById('messages-container');
+      const welcomeHero = document.getElementById('welcome-hero');
+      if (messagesContainer) {
+        Array.from(messagesContainer.children).forEach(el => {
+          if (el.id !== 'welcome-hero') el.remove();
+        });
+      }
+      if (welcomeHero) welcomeHero.style.display = state.displayLog.length ? 'none' : '';
+
+      state.displayLog.forEach((m, idx) => {
+        renderMessage(m.role, m.text, m.imageUrl || null, m.sources || [], false, idx);
+        if (m.imageUrl && m.imageUrl.startsWith('data:image')) {
+          const match = m.imageUrl.match(/^data:(image\/\w+);base64,(.+)$/);
+          if (match) state.lastImage = { mimeType: match[1], base64: match[2] };
+        }
+      });
+      // Restore last-prompt tracking so Regenerate works immediately after loading a session
+      const lastUserEntry = [...state.displayLog].reverse().find(m => m.role === 'user');
+      lastUserPrompt = lastUserEntry ? lastUserEntry.text : null;
+      lastUserAttached = null;
+      lastUserAttachedFile = null;
+      scrollToBottom();
+      renderHistorySidebar();
+
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && window.innerWidth < 768) sidebar.classList.add('-translate-x-full');
+    }
+
+    function deleteSessionById(id, evt) {
+      if (evt) evt.stopPropagation();
+      let sessions = loadSessionsFromStorage();
+      sessions = sessions.filter(s => s.id !== id);
+      saveSessionsToStorage(sessions);
+      if (state.sessionId === id) startNewSession();
+      else renderHistorySidebar();
+    }
+
+    function clearAllHistory() {
+      saveSessionsToStorage([]);
+      startNewSession();
+      showToast('All conversation history cleared', 'fa-trash');
+    }
+
+    function renderHistorySidebar() {
+      let sessions = loadSessionsFromStorage().sort((a, b) => b.updatedAt - a.updatedAt);
+      const todayEl = document.getElementById('history-today');
+      const prevEl = document.getElementById('history-previous');
+      const olderEl = document.getElementById('history-older');
+      const emptyEl = document.getElementById('history-empty');
+      const searchInput = document.getElementById('history-search-input');
+      if (!todayEl || !prevEl || !olderEl) return;
+
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      if (query) {
+        sessions = sessions.filter(s =>
+          (s.title || '').toLowerCase().includes(query) ||
+          (s.displayLog || []).some(m => (m.text || '').toLowerCase().includes(query))
+        );
+      }
+
+      todayEl.innerHTML = '';
+      prevEl.innerHTML = '';
+      olderEl.innerHTML = '';
+
+      if (emptyEl) {
+        emptyEl.classList.toggle('hidden', sessions.length > 0);
+        emptyEl.innerText = query ? 'No matching conversations' : 'No conversations yet';
+      }
+
+      const now = Date.now();
+      const oneDay = 86400000;
+
+      sessions.forEach(session => {
+        const age = now - session.updatedAt;
+        const target = age < oneDay ? todayEl : (age < oneDay * 7 ? prevEl : olderEl);
+
+        const item = document.createElement('div');
+        item.className = `group/item flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition ${session.id === state.sessionId ? 'bg-gpt-sidebarHover text-white' : 'text-slate-400 hover:bg-gpt-sidebarHover hover:text-white'}`;
+        item.onclick = () => loadSessionById(session.id);
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'truncate flex-1';
+        titleSpan.innerText = session.title || 'New conversation';
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'opacity-0 group-hover/item:opacity-100 text-slate-500 hover:text-rose-400 shrink-0 transition';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash text-[10px]"></i>';
+        delBtn.onclick = (e) => deleteSessionById(session.id, e);
+
+        item.appendChild(titleSpan);
+        item.appendChild(delBtn);
+        target.appendChild(item);
+      });
+    }
 
     let API_KEY = localStorage.getItem('gemini_api_key') || (typeof window !== 'undefined' && window.GEMINI_API_KEY) || '';
 
@@ -544,6 +918,7 @@ CRITICAL INSTRUCTIONS:
           if (response.ok) return response;
           if (i === maxRetries) return response;
         } catch (err) {
+          if (err.name === 'AbortError') throw err; // user stopped generation — don't retry
           if (i === maxRetries) throw err;
         }
         await new Promise(r => setTimeout(r, delays[i] || 1000));
@@ -653,15 +1028,19 @@ CRITICAL INSTRUCTIONS:
       throw new Error("No image prediction returned.");
     }
 
-    async function callGeminiChatAPI(promptText, history = [], attached = null, attachedFile = null) {
+    async function callGeminiChatAPI(promptText, history = [], attached = null, attachedFile = null, signal = null) {
       const key = getApiKey();
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
 
       const currentDateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      const systemInstructionText = `${state.systemPrompt}\n\nIMPORTANT REAL-TIME CONTEXT: Today is ${currentDateStr}. Always consider today's date as ${currentDateStr}. Retrieve live data using Google Search grounding for links and recent events.`;
+      const systemInstructionText = `${state.systemPrompt}${PERSONA_PROMPTS[state.persona] || ''}\n\nIMPORTANT REAL-TIME CONTEXT: Today is ${currentDateStr}. Always consider today's date as ${currentDateStr}. Retrieve live data using Google Search grounding for links and recent events.${buildMemoryPromptBlock()}`;
+
+      // Cap what's sent per-call so very long-running conversations never break the request,
+      // while the full transcript stays saved locally and visible in the UI (unlimited chat length).
+      const trimmedHistory = history.length > MAX_API_TURNS ? history.slice(history.length - MAX_API_TURNS) : history;
 
       const contents = [];
-      history.forEach(msg => {
+      trimmedHistory.forEach(msg => {
         contents.push({
           role: msg.role === 'user' ? 'user' : 'model',
           parts: msg.parts
@@ -696,7 +1075,8 @@ CRITICAL INSTRUCTIONS:
       const response = await fetchWithRetry(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal
       });
 
       if (!response || !response.ok) {
@@ -901,6 +1281,31 @@ CRITICAL INSTRUCTIONS:
       document.body.removeChild(textArea);
     }
 
+    function stripMarkdownForSpeech(text) {
+      return (text || '')
+        .replace(/```[\s\S]*?```/g, ' code block omitted ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/[*_#>~-]/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Voice playback is not supported in this browser', 'fa-triangle-exclamation');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(stripMarkdownForSpeech(text).slice(0, 3000));
+      utter.rate = 1;
+      utter.pitch = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakIfEnabled(text) {
+      if (state.voiceOutput) speakText(text);
+    }
+
     function showToast(msg, iconClass = 'fa-info-circle') {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
@@ -955,7 +1360,14 @@ CRITICAL INSTRUCTIONS:
       if (el) el.remove();
     }
 
-    function renderMessage(role, text, imageUrl = null, sources = []) {
+    function renderMessage(role, text, imageUrl = null, sources = [], persist = true, explicitIndex = null) {
+      let msgIndex = explicitIndex;
+      if (persist) {
+        if (!state.sessionId) state.sessionId = generateSessionId();
+        state.displayLog.push({ role, text, imageUrl, sources });
+        msgIndex = state.displayLog.length - 1;
+        persistCurrentSession();
+      }
       const welcomeHero = document.getElementById('welcome-hero');
       const messagesContainer = document.getElementById('messages-container');
       const modalImageView = document.getElementById('modal-image-view');
@@ -981,16 +1393,43 @@ CRITICAL INSTRUCTIONS:
           : 'bg-gpt-cardDark text-slate-100 rounded-tl-none border border-gpt-borderDark prose prose-invert max-w-none'
       }`;
 
-      // Message Header Bar with Copy Button
+      // Message Header Bar with action buttons
       const actionsHeader = document.createElement('div');
       actionsHeader.className = 'flex items-center justify-between border-b border-white/5 pb-2 mb-2 text-xs text-slate-400 select-none';
       actionsHeader.innerHTML = `
         <span class="font-semibold text-[11px] text-slate-400">${role === 'user' ? 'You' : 'Anything Creative'}</span>
-        <button class="btn-copy-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]">
-          <i class="fa-solid fa-copy text-[10px]"></i> Copy
-        </button>
+        <div class="flex items-center gap-1.5">
+          ${role === 'user' ? `<button class="btn-edit-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]" title="Edit & resend"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
+          ${role === 'model' && text ? `<button class="btn-speak-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]" title="Read aloud"><i class="fa-solid fa-volume-high text-[10px]"></i></button>` : ''}
+          ${role === 'model' && text ? `<button class="btn-regenerate-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]" title="Regenerate"><i class="fa-solid fa-rotate-right text-[10px]"></i></button>` : ''}
+          <button class="btn-copy-msg hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition flex items-center gap-1 text-[11px]">
+            <i class="fa-solid fa-copy text-[10px]"></i> Copy
+          </button>
+        </div>
       `;
       messageContent.appendChild(actionsHeader);
+
+      const btnEditMsg = actionsHeader.querySelector('.btn-edit-msg');
+      if (btnEditMsg) {
+        btnEditMsg.onclick = (e) => {
+          e.stopPropagation();
+          if (msgIndex !== null) editAndResendMessage(msgIndex);
+        };
+      }
+      const btnSpeakMsg = actionsHeader.querySelector('.btn-speak-msg');
+      if (btnSpeakMsg) {
+        btnSpeakMsg.onclick = (e) => {
+          e.stopPropagation();
+          speakText(text || '');
+        };
+      }
+      const btnRegenerateMsg = actionsHeader.querySelector('.btn-regenerate-msg');
+      if (btnRegenerateMsg) {
+        btnRegenerateMsg.onclick = (e) => {
+          e.stopPropagation();
+          regenerateLastResponse();
+        };
+      }
 
       const btnCopyMsg = actionsHeader.querySelector('.btn-copy-msg');
       btnCopyMsg.onclick = (e) => {
@@ -1206,15 +1645,42 @@ CRITICAL INSTRUCTIONS:
       }
     }
 
+    let activeAbortController = null;
+    let lastUserPrompt = null;
+    let lastUserAttached = null;
+    let lastUserAttachedFile = null;
+
+    function setGeneratingUI(isGenerating) {
+      const btnSend = document.getElementById('btn-send');
+      if (!btnSend) return;
+      if (isGenerating) {
+        btnSend.innerHTML = '<i class="fa-solid fa-stop text-base"></i>';
+        btnSend.title = 'Stop generating';
+        btnSend.disabled = false;
+        btnSend.classList.add('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+        btnSend.classList.remove('bg-slate-100', 'hover:bg-white', 'text-slate-900');
+      } else {
+        btnSend.innerHTML = '<i class="fa-solid fa-arrow-up text-base"></i>';
+        btnSend.title = 'Send';
+        btnSend.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+        btnSend.classList.add('bg-slate-100', 'hover:bg-white', 'text-slate-900');
+      }
+    }
+
     async function handleSendMessage(customPrompt = null) {
       const userInput = document.getElementById('user-input');
       const btnSend = document.getElementById('btn-send');
       const promptText = customPrompt || (userInput ? userInput.value.trim() : '');
       if (!promptText && !state.attachedFile && !state.attachedImage) return;
-      if (state.isGenerating) return;
+
+      if (state.isGenerating) {
+        // Send button is currently acting as Stop — abort the in-flight request
+        if (activeAbortController) activeAbortController.abort();
+        return;
+      }
 
       state.isGenerating = true;
-      if (btnSend) btnSend.disabled = true;
+      setGeneratingUI(true);
       if (userInput) {
         userInput.value = '';
         autoResizeTextarea();
@@ -1223,6 +1689,12 @@ CRITICAL INSTRUCTIONS:
       const attached = state.attachedImage;
       const attachedFile = state.attachedFile;
       clearAttachment();
+
+      extractMemoryFromText(promptText);
+
+      lastUserPrompt = promptText;
+      lastUserAttached = attached;
+      lastUserAttachedFile = attachedFile;
 
       const imageForEdit = attached || state.lastImage;
 
@@ -1244,6 +1716,8 @@ CRITICAL INSTRUCTIONS:
       if (effectiveModel === 'anything-auto') {
         effectiveModel = autoDetectUserIntent(promptText, attached, !!imageForEdit);
       }
+
+      activeAbortController = new AbortController();
 
       try {
         if (effectiveModel === 'imagen-4') {
@@ -1286,21 +1760,104 @@ CRITICAL INSTRUCTIONS:
           removeTypingIndicator(typingId);
           renderStructuredBlueprintMessage(blueprintData);
         } else {
-          const response = await callGeminiChatAPI(promptText, state.chatHistory, attached, attachedFile);
+          const response = await callGeminiChatAPI(promptText, state.chatHistory, attached, attachedFile, activeAbortController.signal);
           removeTypingIndicator(typingId);
           renderMessage('model', response.text, null, response.sources);
+          speakIfEnabled(response.text);
 
           state.chatHistory.push({ role: 'user', parts: [{ text: promptText }] });
           state.chatHistory.push({ role: 'model', parts: [{ text: response.text }] });
+          persistCurrentSession();
         }
       } catch (err) {
-        console.error("API Processing Error:", err);
         removeTypingIndicator(typingId);
-        renderMessage('model', `Error processing request: ${err.message || 'Please check your input or network connection and try again.'}`);
+        if (err.name === 'AbortError') {
+          renderMessage('model', '_Generation stopped._');
+        } else {
+          console.error("API Processing Error:", err);
+          renderMessage('model', `Error processing request: ${err.message || 'Please check your input or network connection and try again.'}`);
+        }
       } finally {
         state.isGenerating = false;
+        activeAbortController = null;
+        setGeneratingUI(false);
         if (btnSend) btnSend.disabled = false;
       }
+    }
+
+    // ---- Regenerate last response ----
+    async function regenerateLastResponse() {
+      if (state.isGenerating) return;
+      if (!state.displayLog.length) return;
+      const last = state.displayLog[state.displayLog.length - 1];
+      if (last.role !== 'model') { showToast('Only the latest response can be regenerated', 'fa-triangle-exclamation'); return; }
+
+      // Remove the last rendered model bubble + its displayLog entry
+      const messagesContainer = document.getElementById('messages-container');
+      if (messagesContainer && messagesContainer.lastElementChild && messagesContainer.lastElementChild.id !== 'welcome-hero') {
+        messagesContainer.lastElementChild.remove();
+      }
+      state.displayLog.pop();
+
+      // Roll chatHistory back one exchange (user+model pair) if it matches a plain text turn
+      if (state.chatHistory.length >= 2) {
+        state.chatHistory.pop(); // model
+        state.chatHistory.pop(); // user
+      }
+
+      const promptToRetry = lastUserPrompt;
+      if (!promptToRetry) { showToast('Nothing to regenerate', 'fa-triangle-exclamation'); return; }
+
+      state.isGenerating = true;
+      setGeneratingUI(true);
+      const typingId = createTypingIndicator();
+      activeAbortController = new AbortController();
+      try {
+        const response = await callGeminiChatAPI(promptToRetry, state.chatHistory, lastUserAttached, lastUserAttachedFile, activeAbortController.signal);
+        removeTypingIndicator(typingId);
+        renderMessage('model', response.text, null, response.sources);
+        speakIfEnabled(response.text);
+        state.chatHistory.push({ role: 'user', parts: [{ text: promptToRetry }] });
+        state.chatHistory.push({ role: 'model', parts: [{ text: response.text }] });
+        persistCurrentSession();
+      } catch (err) {
+        removeTypingIndicator(typingId);
+        if (err.name === 'AbortError') {
+          renderMessage('model', '_Generation stopped._');
+        } else {
+          renderMessage('model', `Error regenerating response: ${err.message || 'Please try again.'}`);
+        }
+      } finally {
+        state.isGenerating = false;
+        activeAbortController = null;
+        setGeneratingUI(false);
+      }
+    }
+
+    // ---- Edit a past user message and resend, branching the conversation from that point ----
+    function editAndResendMessage(index) {
+      if (state.isGenerating) return;
+      const entry = state.displayLog[index];
+      if (!entry || entry.role !== 'user') return;
+
+      const newText = prompt('Edit your message:', entry.text);
+      if (newText === null || !newText.trim() || newText.trim() === entry.text) return;
+
+      // Truncate everything from this message onward (branches the conversation, like ChatGPT's edit)
+      state.displayLog = state.displayLog.slice(0, index);
+
+      // Rebuild chatHistory to only include complete exchanges that happened before this point
+      const keptExchanges = state.displayLog.filter(m => m.role === 'user').length;
+      state.chatHistory = state.chatHistory.slice(0, keptExchanges * 2);
+
+      const messagesContainer = document.getElementById('messages-container');
+      if (messagesContainer) {
+        const nodes = Array.from(messagesContainer.children).filter(el => el.id !== 'welcome-hero');
+        nodes.slice(index).forEach(el => el.remove());
+      }
+
+      persistCurrentSession();
+      handleSendMessage(newText.trim());
     }
 
     function clearAttachment() {
@@ -1321,6 +1878,8 @@ CRITICAL INSTRUCTIONS:
       const modelDropdown = document.getElementById('model-dropdown');
       const currentModelLabel = document.getElementById('current-model-label');
       const btnAttach = document.getElementById('btn-attach');
+      const btnMic = document.getElementById('btn-mic');
+      const micIcon = document.getElementById('mic-icon');
       const fileInput = document.getElementById('file-input');
       const attachedImgThumb = document.getElementById('attached-img-thumb');
       const attachedImgName = document.getElementById('attached-img-name');
@@ -1353,6 +1912,17 @@ CRITICAL INSTRUCTIONS:
       const sidebarImageModeBtn = document.getElementById('sidebar-image-mode-btn');
       const sidebarPhotoEditBtn = document.getElementById('sidebar-photo-edit-btn');
       const btnToggleTheme = document.getElementById('btn-toggle-theme');
+
+      // Restore persisted custom system prompt (if the user previously customized it)
+      try {
+        const savedPrompt = localStorage.getItem('ac_system_prompt_v1');
+        if (savedPrompt) state.systemPrompt = savedPrompt;
+      } catch (e) {}
+
+      loadMemoryFromStorage();
+      renderMemoryFactsList();
+      state.sessionId = generateSessionId();
+      renderHistorySidebar();
 
       if (systemPromptInput) {
         systemPromptInput.value = state.systemPrompt;
@@ -1401,6 +1971,28 @@ CRITICAL INSTRUCTIONS:
 
           if (modelDropdown) modelDropdown.classList.add('hidden');
           showToast(`Active mode set to ${currentModelLabel ? currentModelLabel.innerText : state.model}`, "fa-sliders");
+        });
+      });
+
+      const btnPersonaSelect = document.getElementById('btn-persona-select');
+      const personaDropdown = document.getElementById('persona-dropdown');
+      const currentPersonaLabel = document.getElementById('current-persona-label');
+      const personaIcon = document.getElementById('persona-icon');
+      const PERSONA_LABELS = { default: 'Default', coder: 'Coder / Debugger', creative: 'Creative Writer', concise: 'Concise & Direct', brainstorm: 'Brainstorm Buddy' };
+
+      if (btnPersonaSelect && personaDropdown) {
+        btnPersonaSelect.addEventListener('click', () => {
+          personaDropdown.classList.toggle('hidden');
+        });
+      }
+
+      document.querySelectorAll('.persona-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          state.persona = opt.dataset.persona;
+          if (currentPersonaLabel) currentPersonaLabel.innerText = PERSONA_LABELS[state.persona] || 'Default';
+          if (personaIcon) personaIcon.className = `fa-solid ${opt.dataset.icon} text-amber-400`;
+          if (personaDropdown) personaDropdown.classList.add('hidden');
+          showToast(`Persona switched to ${PERSONA_LABELS[state.persona]}`, "fa-user-astronaut");
         });
       });
 
@@ -1514,9 +2106,63 @@ CRITICAL INSTRUCTIONS:
               voiceIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
               voiceDot.className = 'w-2 h-2 rounded-full bg-slate-500';
               showToast("Voice Response Disabled", "fa-volume-xmark");
+              if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             }
           }
         });
+      }
+
+      // ---- Voice input (speech-to-text dictation via native Web Speech API) ----
+      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognizer = null;
+      let isListening = false;
+
+      if (btnMic) {
+        if (!SpeechRecognitionCtor) {
+          btnMic.title = 'Voice input not supported in this browser';
+        } else {
+          recognizer = new SpeechRecognitionCtor();
+          recognizer.continuous = true;
+          recognizer.interimResults = true;
+          recognizer.lang = 'en-IN';
+
+          let baseText = '';
+
+          recognizer.onstart = () => {
+            isListening = true;
+            baseText = userInput ? userInput.value : '';
+            if (micIcon) micIcon.className = 'fa-solid fa-microphone-lines text-rose-400 animate-pulse text-base';
+            showToast('Listening... tap mic again to stop', 'fa-microphone');
+          };
+
+          recognizer.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            if (userInput) {
+              userInput.value = (baseText ? baseText + ' ' : '') + transcript;
+              autoResizeTextarea();
+            }
+          };
+
+          recognizer.onerror = (e) => {
+            showToast(`Voice input error: ${e.error || 'unknown'}`, 'fa-triangle-exclamation');
+          };
+
+          recognizer.onend = () => {
+            isListening = false;
+            if (micIcon) micIcon.className = 'fa-solid fa-microphone text-base';
+          };
+
+          btnMic.addEventListener('click', () => {
+            if (isListening) {
+              recognizer.stop();
+            } else {
+              try { recognizer.start(); } catch (e) { /* already started */ }
+            }
+          });
+        }
       }
 
       if (btnOpenSidebarMobile && sidebar) {
@@ -1537,6 +2183,7 @@ CRITICAL INSTRUCTIONS:
           if (apiKeyInput) {
             apiKeyInput.value = API_KEY;
           }
+          renderMemoryFactsList();
           memoryModal.classList.remove('hidden');
         });
       }
@@ -1548,21 +2195,81 @@ CRITICAL INSTRUCTIONS:
       if (btnSaveMemory && memoryModal && systemPromptInput) {
         btnSaveMemory.addEventListener('click', () => {
           state.systemPrompt = systemPromptInput.value.trim();
+          try { localStorage.setItem('ac_system_prompt_v1', state.systemPrompt); } catch (e) {}
           const apiKeyInput = document.getElementById('api-key-input');
           if (apiKeyInput) {
             API_KEY = apiKeyInput.value.trim();
             localStorage.setItem('gemini_api_key', API_KEY);
           }
           memoryModal.classList.add('hidden');
-          showToast("Settings & API Key Saved", "fa-brain");
+          showToast("Settings & Memory Saved", "fa-brain");
         });
       }
       if (btnResetPrompt && systemPromptInput) {
         btnResetPrompt.addEventListener('click', () => {
           state.systemPrompt = DEFAULT_SYSTEM_PROMPT;
           systemPromptInput.value = DEFAULT_SYSTEM_PROMPT;
+          try { localStorage.setItem('ac_system_prompt_v1', DEFAULT_SYSTEM_PROMPT); } catch (e) {}
           showToast("Reset to Default System Prompt", "fa-rotate-left");
         });
+      }
+
+      const memoryFactInput = document.getElementById('memory-fact-input');
+      const btnAddMemoryFact = document.getElementById('btn-add-memory-fact');
+      const memoryAutoToggle = document.getElementById('memory-auto-toggle');
+      const btnClearMemory = document.getElementById('btn-clear-memory');
+
+      if (btnAddMemoryFact && memoryFactInput) {
+        const addFromInput = () => {
+          if (memoryFactInput.value.trim()) {
+            addMemoryFact(memoryFactInput.value.trim());
+            memoryFactInput.value = '';
+          }
+        };
+        btnAddMemoryFact.addEventListener('click', addFromInput);
+        memoryFactInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); addFromInput(); }
+        });
+      }
+      if (memoryAutoToggle) {
+        memoryAutoToggle.addEventListener('change', () => {
+          state.autoMemory = memoryAutoToggle.checked;
+          saveMemoryToStorage();
+        });
+      }
+      if (btnClearMemory) {
+        btnClearMemory.addEventListener('click', () => {
+          state.memoryFacts = [];
+          saveMemoryToStorage();
+          renderMemoryFactsList();
+          showToast("Memory cleared", "fa-eraser");
+        });
+      }
+
+      const btnNewChat = document.getElementById('btn-new-chat');
+      const btnClearAll = document.getElementById('btn-clear-all');
+      if (btnNewChat) {
+        btnNewChat.addEventListener('click', () => {
+          startNewSession();
+          if (sidebar && window.innerWidth < 768) sidebar.classList.add('-translate-x-full');
+        });
+      }
+      if (btnClearAll) {
+        btnClearAll.addEventListener('click', () => {
+          if (confirm('Clear all saved conversations on this device? This cannot be undone.')) {
+            clearAllHistory();
+          }
+        });
+      }
+
+      const btnExportChat = document.getElementById('btn-export-chat');
+      if (btnExportChat) {
+        btnExportChat.addEventListener('click', exportCurrentChat);
+      }
+
+      const historySearchInput = document.getElementById('history-search-input');
+      if (historySearchInput) {
+        historySearchInput.addEventListener('input', () => renderHistorySidebar());
       }
 
       if (btnOpenPodcast && podcastModal) {
